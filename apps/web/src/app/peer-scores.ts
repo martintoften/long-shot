@@ -12,12 +12,21 @@ export function standing(myScore: number, others: readonly { score: number }[]):
   return { place: 1 + others.filter((s) => s.score > myScore).length, of: others.length + 1 };
 }
 
+/** "2nd of 3", or "joint 1st of 2" when another has the same score. */
+function rank(myScore: number, others: readonly { score: number }[]): string {
+  const { place, of } = standing(myScore, others);
+  return `${others.some((s) => s.score === myScore) ? "joint " : ""}${ordinal(place)} of ${of}`;
+}
+
 /** The line above the others' scores on a city. */
 export function peerHeadline(city: string, groupName: string, myScore: number, others: readonly { score: number }[]): string {
   if (others.length === 0) return `Nobody else in ${groupName} has played ${city} yet.`;
-  const { place, of } = standing(myScore, others);
-  const tied = others.some((s) => s.score === myScore);
-  return `You are ${tied ? "joint " : ""}${ordinal(place)} of ${of} in ${groupName} on ${city}.`;
+  return `You are ${rank(myScore, others)} in ${groupName} on ${city}.`;
+}
+
+/** The same line for short phones, where it leads the row of names: "You are 2nd of 3". The HUD already names the city and group. */
+export function peerHeadlineShort(myScore: number, others: readonly { score: number }[]): string | null {
+  return others.length === 0 ? null : `You are ${rank(myScore, others)}`;
 }
 
 const POINTS: Record<(typeof BONUS_TIERS)[number]["key"], (s: PeerScore) => number> = {

@@ -180,13 +180,15 @@ export function GlobeView({ ref, selectionEnabled, holdMs = 450, onSelect, spin 
     globe.scene().add(tiles.object);
 
     const borders = globeBorders({ radius: globe.getGlobeRadius() });
-    globe.scene().add(borders.object);
-    const placeBorders = () => borders.update(camera.position, root.clientWidth, root.clientHeight);
+    const scene = globe.scene();
+    scene.add(borders.object);
+    // Right before each render, when the camera's matrices and the canvas size are final. Returns at once unless the
+    // camera or the size moved since the last frame.
+    scene.onBeforeRender = (r, _scene, cam) => borders.update(r, cam as THREE.PerspectiveCamera);
 
     const controls = globe.controls();
     controls.addEventListener("change", placeLight);
     controls.addEventListener("change", tiles.cameraMoved);
-    controls.addEventListener("change", placeBorders);
     controls.dampingFactor = 0.08;
     controls.minDistance = globe.getGlobeRadius() * (1 + MIN_ALTITUDE);
 
@@ -204,7 +206,6 @@ export function GlobeView({ ref, selectionEnabled, holdMs = 450, onSelect, spin 
         placeLight();
       }
       tiles.cameraMoved();
-      placeBorders();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(root);
@@ -253,7 +254,8 @@ export function GlobeView({ ref, selectionEnabled, holdMs = 450, onSelect, spin 
       sharpen.current = () => {};
       observer.disconnect();
       if (seam && window.__maptap === seam) delete window.__maptap;
-      globe.scene().remove(stars, tiles.object, borders.object);
+      scene.onBeforeRender = () => {};
+      scene.remove(stars, tiles.object, borders.object);
       tiles.dispose();
       borders.dispose();
       stars.geometry.dispose();

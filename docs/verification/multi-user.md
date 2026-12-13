@@ -132,6 +132,8 @@ Repro: play a city someone else has already guessed, at 390x844. The sheet shows
 
 Judgement: not acceptable for the feature's main moment on the most common phone size. Suggested fixes, not made: move the peers block above the places list on narrow screens, or show only the headline line ("You are 2nd of 5") above the fold with the names after. The summary covers the same data, so nothing is lost; the feature is just hard to discover.
 
+Status: fixed later the same day. The others' scores now sit right under the score bar on the city and the bonus result, on one line of names that scrolls sideways with a fade where more are hidden (one shared line with "You are 2nd of 5" below 700 px tall), and phones show the distance at 56 px (34 below 700 px tall). Guarded by the "with N others" tests in `e2e/app-layout.spec.ts` (360x640, 390x844, 1440x900; 0, 1, 3, 4 and 6 others).
+
 ## Observations (by design, for the record)
 
 - The result sheet loads the others' scores once, when it opens. Scores from members who guess later appear in the summary or on a later visit, not live.

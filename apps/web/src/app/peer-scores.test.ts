@@ -1,6 +1,6 @@
 import type { PeerScore } from "@maptap/shared";
 import { describe, expect, it } from "vitest";
-import { peerHeadline, peerLabel, scoresFor, standing } from "./peer-scores.ts";
+import { peerHeadline, peerHeadlineShort, peerLabel, scoresFor, standing } from "./peer-scores.ts";
 
 const peer = (displayName: string, score: number, extra: Partial<PeerScore> = {}): PeerScore => ({
   memberId: `m-${displayName}`,
@@ -32,6 +32,12 @@ describe("peer scores", () => {
     expect(peerHeadline("Bergen", "Fjell", 150, [])).toBe("Nobody else in Fjell has played Bergen yet.");
     expect(peerHeadline("Bergen", "Fjell", 150, [peer("Bea", 180), peer("Cy", 90)])).toBe("You are 2nd of 3 in Fjell on Bergen.");
     expect(peerHeadline("Bergen", "Fjell", 180, [peer("Bea", 180)])).toBe("You are joint 1st of 2 in Fjell on Bergen.");
+  });
+
+  it("has a short form that leads the names on short phones, and none when nobody else has played", () => {
+    expect(peerHeadlineShort(150, [peer("Bea", 180), peer("Cy", 90)])).toBe("You are 2nd of 3");
+    expect(peerHeadlineShort(180, [peer("Bea", 180)])).toBe("You are joint 1st of 2");
+    expect(peerHeadlineShort(150, [])).toBeNull();
   });
 
   it("reads out a score with distance and the tiers found", () => {

@@ -681,10 +681,15 @@ p {
   background: var(--reef);
 }
 
-/* What the others in the group scored on a city: under the place list on the result, under each summary row.
-   One wrapping line of names and points, no boxes. Only cities the player has guessed ever reach the screen. */
+/* What the others in the group scored on a city: right under the score bar on the result (under the place list
+   when nobody else has played it), under each summary row. Names and points, no boxes. Only cities the player has
+   guessed ever reach the screen. */
 .peers {
   margin-top: 10px;
+}
+
+.peers-headline-short {
+  display: none;
 }
 
 .peers-headline {
@@ -1202,9 +1207,10 @@ p {
   }
 }
 
-/* Short phones: the result sheet compacts so the distance, the bar and the button fit under the 45% ceiling.
-   Whatever still does not fit scrolls above the pinned button. */
-@media (max-width: 899.98px) and (max-height: 760px) {
+/* Phones: the result sheet compacts so the distance, the bar, the others' scores, the place rows and the button fit
+   under the 45% ceiling. Whatever still does not fit (the sentence) scrolls above the pinned button. Only tablets in
+   portrait keep the 88 px distance. */
+@media (max-width: 899.98px) and (max-height: 940px) {
   .result-sheet {
     padding-top: 12px;
     --sheet-pad-b: 12px;
@@ -1235,7 +1241,17 @@ p {
     font-size: var(--text-15);
   }
 
-  .result-sheet .sheet-actions,
+  .result-sheet .sheet-actions {
+    padding-top: 10px;
+  }
+
+  .result-sheet .peers {
+    margin-top: 8px;
+  }
+}
+
+/* Short phones: the summary tightens too. */
+@media (max-width: 899.98px) and (max-height: 760px) {
   .summary-sheet .sheet-actions {
     padding-top: 10px;
   }
@@ -1271,9 +1287,44 @@ p {
     display: none;
   }
 
-  /* The three place rows keep their spot above the button: a smaller distance makes the room. */
+  /* The others' scores and the three place rows keep their spot above the button: a smaller distance makes the room. */
+  .result-sheet {
+    padding-top: 10px;
+  }
+
   .result-sheet .distance-number {
-    font-size: 44px;
+    font-size: var(--text-34);
+  }
+
+  /* The others' scores take one line: "You are 2nd of 5", then the names, which scroll sideways. */
+  .result-sheet .peers {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .result-sheet .peers-headline {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  /* Comes before the phone block that cuts names at 9em, so it needs one class more. */
+  .result-sheet .peers .peer-name {
+    max-width: 6.5em;
+  }
+
+  .result-sheet .peers-headline-long {
+    display: none;
+  }
+
+  .result-sheet .peers-headline-short {
+    display: inline;
+  }
+
+  .result-sheet .peer-list {
+    flex: 1 1 0;
+    margin-top: 0;
   }
 
   .result-sheet .scorebar {
@@ -1281,11 +1332,11 @@ p {
   }
 
   .result-sheet .places {
-    margin-top: 6px;
+    margin-top: 4px;
   }
 
   .place {
-    padding: 1px 0;
+    padding: 0;
   }
 
   .place-mark svg {
@@ -1326,6 +1377,48 @@ p {
 
   .place-pin-long {
     display: none;
+  }
+
+  /* The others' scores on a result: the line above them is cut short rather than wrap, and the names stay on one
+     line that scrolls sideways, faded at the edge where more names are hidden (ResultPeers sets data-more). */
+  .result-sheet .peers-headline {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .result-sheet .peer-list {
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    --fade: 36px;
+  }
+
+  .result-sheet .peer-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .result-sheet .peer-list[data-more="end"] {
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+  }
+
+  .result-sheet .peer-list[data-more="start"] {
+    mask-image: linear-gradient(to left, #000 calc(100% - var(--fade)), transparent);
+  }
+
+  .result-sheet .peer-list[data-more="start end"] {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  }
+
+  .result-sheet .peer {
+    flex: none;
+  }
+
+  /* A long name is cut, so one member never fills the row. */
+  .result-sheet .peer-name {
+    max-width: 9em;
   }
 
   /* Summary rows: the distance moves under the city, so the name and the three bonus slots fit. */

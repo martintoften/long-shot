@@ -8,8 +8,9 @@ import { BonusCall, BonusPlay } from "./BonusRound.tsx";
 import { BONUS_MAX, BONUS_TIERS, bonusLabel, earnedText, legendText, pinPlace, placeSentence, roundBreakdown, type BonusPart } from "./bonus-tiers.ts";
 import { countdown, recheckDelayMs } from "./countdown.ts";
 import { capitalize, CITIES_PER_GAME, formatInt, formatKm, ordinal } from "./format.ts";
-import { peerHeadline, peerLabel, scoresFor } from "./peer-scores.ts";
+import { peerLabel, scoresFor } from "./peer-scores.ts";
 import { initialPlayState, playReducer, type Finished } from "./play-state.ts";
+import { PeerItem, ResultPeers } from "./ResultPeers.tsx";
 import { navigate } from "./router.ts";
 import { api, errorMessage, useAsync } from "./store.ts";
 import { useCountUp } from "./motion.ts";
@@ -283,6 +284,14 @@ function ResultSheet({
   const progress = result.distanceKm > 0 ? km / result.distanceKm : 1;
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => button.current?.focus({ preventScroll: true }), []);
+  // Asked once the result shows: the server answers only for cities this player has guessed. Says nothing while
+  // loading or when the request fails, the result itself matters more.
+  const peers = useAsync(() => api.peers(membership.group.id, gameId), [membership.group.id, gameId, result.index]);
+  const scores = scoresFor(peers.data, result.index);
+  // The others' scores lead, right under the bar, so they show without scrolling. "Nobody else has played it" waits under the places.
+  const others = scores && (
+    <ResultPeers place={result.city} groupName={membership.group.name} myScore={result.score} scores={scores} label={peerLabel} />
+  );
 
   return (
     <section className="sheet result-sheet" aria-label={`Result for ${result.city}`}>
@@ -292,8 +301,9 @@ function ResultSheet({
       </p>
       <ScoreBar result={result} progress={progress} />
       <p className="bar-legend">{legendText(result)}</p>
+      {scores && scores.length > 0 && others}
       <PlaceList bonuses={roundBreakdown(result).bonuses} />
-      <RoundPeers result={result} gameId={gameId} membership={membership} />
+      {scores && scores.length === 0 && others}
       <p className="result-sentence">{resultSentence(result)}</p>
       <div className="sheet-actions">
         <button ref={button} className="button primary wide" onClick={onNext}>
@@ -329,40 +339,13 @@ function ScoreBar({ result, progress }: { result: RoundResult; progress: number 
   );
 }
 
-/**
- * What the others in the group scored on this city. Asked once the result shows: the server answers only for cities
- * this player has guessed. Says nothing while loading or when the request fails, the result itself matters more.
- */
-function RoundPeers({ result, gameId, membership }: { result: RoundResult; gameId: string; membership: Membership }) {
-  const peers = useAsync(() => api.peers(membership.group.id, gameId), [membership.group.id, gameId, result.index]);
-  const scores = scoresFor(peers.data, result.index);
-  if (!scores) return null;
-  return (
-    <section className="peers" aria-label={`Your group on ${result.city}`}>
-      <p className="peers-headline">{peerHeadline(result.city, membership.group.name, result.score, scores)}</p>
-      {scores.length > 0 && <PeerList scores={scores} />}
-    </section>
-  );
-}
-
-/** Others' scores on one city, best first, as one wrapping line of names and points. */
+/** Others' scores on one city of the summary, best first, as one wrapping line of names and points. */
 function PeerList({ scores }: { scores: readonly PeerScore[] }) {
   return (
     <ol className="peer-list">
-      {scores.map((s) => {
-        const label = peerLabel(s);
-        return (
-          <li key={s.memberId} className="peer" title={label}>
-            <span className="peer-name" aria-hidden>
-              {s.displayName}
-            </span>
-            <span className="peer-score" data-close={isCloseRound(s) ? "" : undefined} aria-hidden>
-              {formatInt(s.score)}
-            </span>
-            <span className="sr-only">{label}</span>
-          </li>
-        );
-      })}
+      {scores.map((s) => (
+        <PeerItem key={s.memberId} peer={s} label={peerLabel(s)} />
+      ))}
     </ol>
   );
 }

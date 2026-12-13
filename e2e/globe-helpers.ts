@@ -82,8 +82,16 @@ export async function openGlobe(page: Page, opts: { clock?: boolean } = {}) {
  * software WebGL renders. Input still arrives in real time, between ticks.
  */
 export async function freezeTime(page: Page) {
-  const now = await page.evaluate(() => Date.now());
-  await page.clock.pauseAt(now + 20);
+  // The page's clock runs on between reading it and pausing; under load it can pass the target first. Read again then.
+  for (let attempt = 0; ; attempt++) {
+    const now = await page.evaluate(() => Date.now());
+    try {
+      await page.clock.pauseAt(now + 20 + 100 * attempt);
+      return;
+    } catch (e) {
+      if (attempt >= 4 || !/fast-forward to the past/.test(String(e))) throw e;
+    }
+  }
 }
 
 /** Advances frozen time in 16 ms frames. */

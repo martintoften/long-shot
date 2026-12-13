@@ -128,7 +128,7 @@ All JSON. All request bodies and query strings are parsed with the shared zod sc
 
 ## The group's scores per city
 
-After placing a pin, a player sees what the others in the group scored on that city: on the result sheet ("You are 2nd of 3 in Fjell on Bergen." and each name with its points), and under each row of the game summary. Each entry carries the display name, distance, distance points and the three tier bonuses, never the other pin's coordinates. Order: score, then distance, then name.
+After placing a pin, a player sees what the others in the group scored on that city: on the result sheet, right under the score bar so it shows without scrolling on phones ("You are 2nd of 3 in Fjell on Bergen." and each name with its points), and under each row of the game summary. Each entry carries the display name, distance, distance points and the three tier bonuses, never the other pin's coordinates. Order: score, then distance, then name.
 
 - Visibility rule, enforced in the API: `GET .../games/:gameId/peers` answers only for the caller's own game, and only for rounds of it the caller has already guessed. A round still to play is absent from the response, so others' closeness can never hint at the answer. The store query (`peerRounds`) also joins only on the caller's guessed rounds; `peerScores` in `apps/api/src/domain/peers.ts` drops anything else again.
 - Matching is by game day and city: another member counts on a city when a game of theirs started on the same game day has a guessed round on the same city. It does not depend on how the day's cities are dealt. Rounds count as soon as they are guessed; the other member need not have finished the game. A member who met the city twice that day counts once, with their first guess.

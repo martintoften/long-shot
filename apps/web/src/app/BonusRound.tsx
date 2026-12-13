@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import {
   MAX_BONUS_SCORE,
-  type BonusPeerScore,
   type BonusResult,
   type BonusRound,
   type BonusTodayResponse,
@@ -10,7 +9,7 @@ import {
   type Membership,
 } from "@maptap/shared";
 import { ApiRequestError } from "../api/client.ts";
-import { heatColor, isCloseRound } from "../theme/heat.ts";
+import { heatColor } from "../theme/heat.ts";
 import { useGlobe } from "./AppShell.tsx";
 import { formatInt } from "./format.ts";
 import { useCountUp } from "./motion.ts";
@@ -27,7 +26,8 @@ import {
   playedLine,
   promptLine,
 } from "./norway-round.ts";
-import { bonusPeerLabel, peerHeadline } from "./peer-scores.ts";
+import { bonusPeerLabel } from "./peer-scores.ts";
+import { ResultPeers } from "./ResultPeers.tsx";
 import { api, errorMessage, useAsync } from "./store.ts";
 
 /**
@@ -197,6 +197,13 @@ function BonusResultSheet({ result, membership, onDone }: { result: BonusResult;
   useEffect(() => button.current?.focus({ preventScroll: true }), []);
   const { distance, parts } = bonusBreakdown(result);
   const share = distance.points / distance.max;
+  // The server answers only once this player has guessed the place. As on a city's result, the others' scores lead
+  // under the bar and "Nobody else has played it" waits under the places.
+  const peers = useAsync(() => api.bonusPeers(membership.group.id, result.id), [membership.group.id, result.id]);
+  const scores = bonusScoresFor(peers.data, result.index);
+  const others = scores && (
+    <ResultPeers place={result.place} groupName={membership.group.name} myScore={result.score} scores={scores} label={bonusPeerLabel} />
+  );
 
   return (
     <section className="sheet result-sheet bonus-result" aria-label={`Bonus result for ${result.place}`}>
@@ -229,6 +236,7 @@ function BonusResultSheet({ result, membership, onDone }: { result: BonusResult;
         })}
       </div>
       <p className="bar-legend">{bonusLegend(result)}</p>
+      {scores && scores.length > 0 && others}
       <ul className="places places-bonus" aria-label="Places">
         {parts.map((p) => {
           const pin = bonusPinPlace(result, p);
@@ -255,7 +263,7 @@ function BonusResultSheet({ result, membership, onDone }: { result: BonusResult;
           );
         })}
       </ul>
-      <BonusPeers result={result} membership={membership} />
+      {scores && scores.length === 0 && others}
       <p className="result-sentence">{bonusSentence(result)}</p>
       <div className="sheet-actions">
         <button ref={button} className="button primary wide" onClick={onDone}>
@@ -263,39 +271,5 @@ function BonusResultSheet({ result, membership, onDone }: { result: BonusResult;
         </button>
       </div>
     </section>
-  );
-}
-
-/** What the others in the group scored on the place. The server answers only once this player has guessed it. */
-function BonusPeers({ result, membership }: { result: BonusResult; membership: Membership }) {
-  const peers = useAsync(() => api.bonusPeers(membership.group.id, result.id), [membership.group.id, result.id]);
-  const scores = bonusScoresFor(peers.data, result.index);
-  if (!scores) return null;
-  return (
-    <section className="peers" aria-label={`Your group on ${result.place}`}>
-      <p className="peers-headline">{peerHeadline(result.place, membership.group.name, result.score, scores)}</p>
-      {scores.length > 0 && <BonusPeerList scores={scores} />}
-    </section>
-  );
-}
-
-function BonusPeerList({ scores }: { scores: readonly BonusPeerScore[] }) {
-  return (
-    <ol className="peer-list">
-      {scores.map((s) => {
-        const label = bonusPeerLabel(s);
-        return (
-          <li key={s.memberId} className="peer" title={label}>
-            <span className="peer-name" aria-hidden>
-              {s.displayName}
-            </span>
-            <span className="peer-score" data-close={isCloseRound(s) ? "" : undefined} aria-hidden>
-              {formatInt(s.score)}
-            </span>
-            <span className="sr-only">{label}</span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
