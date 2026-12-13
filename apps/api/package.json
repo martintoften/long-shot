@@ -1,0 +1,21 @@
+{
+  "name": "@maptap/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/server.ts",
+    "build:data": "node scripts/build-data.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.0",
+    "@maptap/shared": "*",
+    "hono": "^4.7.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@duckdb/node-api": "2.0.1-r.1",
+    "fflate": "^0.8.4"
+  }
+}

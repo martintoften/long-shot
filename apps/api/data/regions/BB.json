@@ -1,0 +1,13 @@
+{"scale":10000,"country":"BB","units":[
+{"id":"0f1659b3-d7e6-4323-a0d2-aa934191f664","level":"region","parent":null,"name":"Saint John","polygons":[[[-595074,131382,511,422,-525,292,-264,-355]]]},
+{"id":"1d2deb83-217a-41f1-ac04-aeed1640110e","level":"region","parent":null,"name":"Saint Thomas","polygons":[[[-595499,131714,-312,397,-332,-121,46,-560]]]},
+{"id":"337a5867-9cb4-4078-a040-8b86c9d0d71a","level":"region","parent":null,"name":"Saint George","polygons":[[[-595785,131609,79,-588,685,311,-359,421]]]},
+{"id":"5b7c325e-ab05-44fc-8146-a9e5c4ed9cdb","level":"region","parent":null,"name":"Saint Michael","polygons":[[[-596277,131161,154,-385,437,162,-109,663,-568,-248]]]},
+{"id":"5ea66724-57dc-4249-994a-e38a8bba6884","level":"region","parent":null,"name":"Saint Peter","polygons":[[[-596433,132647,6,-366,200,3,-26,123,281,-24,-22,390,315,67,-137,108,-515,-138]],[[-596449,132628,10,15,-9,-3]],[[-596441,132649,-6,8,2,-6]]]},
+{"id":"7ce26e44-1b6b-49ec-829f-7b27b86233e4","level":"region","parent":null,"name":"Saint James","polygons":[[[-596037,132023,36,341,-426,-83,99,-962,227,135,-42,536]]]},
+{"id":"c1dddf16-0b85-4034-8439-774f87d35be8","level":"region","parent":null,"name":"Christ Church","polygons":[[[-595846,130868,-220,-101,615,-126,181,-194,547,339,-367,418]]]},
+{"id":"c458e41d-ab12-45b5-a70a-d6b348d33602","level":"region","parent":null,"name":"Saint Lucy","polygons":[[[-595816,132948,44,135,-358,269,-378,-295,58,-359]]]},
+{"id":"e2fd0222-16e0-4b12-938e-43df66569c24","level":"region","parent":null,"name":"Saint Joseph","polygons":[[[-595538,131729,186,12,259,354,-354,258,-316,-319]]]},
+{"id":"f729a4c4-425c-4827-8d8c-93fdfd66815f","level":"region","parent":null,"name":"Saint Andrew","polygons":[[[-595457,132350,-224,470,-353,-98,69,-610,204,-73]]]},
+{"id":"fd1dcd73-da26-4f1f-ac8a-77f05097ae1b","level":"region","parent":null,"name":"Saint Philip","polygons":[[[-595058,131281,335,-495,420,448,86,320,-346,250]],[[-594436,131657,6,1,-6,4]]]}
+]}

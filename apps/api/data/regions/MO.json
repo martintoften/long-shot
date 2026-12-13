@@ -1,0 +1,10 @@
+{"scale":10000,"country":"MO","units":[
+{"id":"00d78aca-c9db-4c71-a36f-676b4ec8ad27","level":"region","parent":null,"name":"Nossa Senhora do Carmo","polygons":[[[1135457,221206,17,155,-72,-6,6,-114]],[[1135450,221434,-7,-32,10,0,0,-24,7,-3,-4,58,10,0]],[[1135715,221514,266,-164,-184,354,-408,-43,128,-213]]]},
+{"id":"08443057-b84b-4b0d-8f82-1f56664637e1","level":"region","parent":null,"name":"Cotai Landfill Zone","polygons":[[[1135767,221553,-257,-28,4,-242,375,161]]]},
+{"id":"2ae9bf0e-0299-469e-9340-a1f601b5f5f7","level":"region","parent":null,"name":"Fatima Parish","polygons":[[[1135636,221999,-128,171,-177,-47]]]},
+{"id":"49903448-6687-4b8e-abc0-3a992cde23af","level":"region","parent":null,"name":"Santo António","polygons":[[[1135453,222080,-98,-32,-13,-80,33,4,33,-20,96,85]]]},
+{"id":"b15fc49f-acae-4d4c-a34d-d8a133672983","level":"region","parent":null,"name":"São Lourenço","polygons":[[[1135331,221815,79,108,-46,45,-22,0,-50,-83,10,-6,-20,-49]]]},
+{"id":"bbdd3a37-9946-4c2c-a6b0-6579e0b65960","level":"region","parent":null,"name":"São Francisco Xavier","polygons":[[[1135628,221313,-86,-213,384,198,-89,133]]]},
+{"id":"dfbfd6a0-236a-44c5-82fa-fd2e5d5690bd","level":"region","parent":null,"name":"Sé","polygons":[[[1135511,221953,-141,19,-50,-239,319,52,-34,258]]]},
+{"id":"e1403fa3-b0b6-49a9-a414-62ce1a2c2e76","level":"region","parent":null,"name":"São Lázaro","polygons":[[[1135544,221989,-40,48,-69,-55,1,-18,75,-11]]]}
+]}

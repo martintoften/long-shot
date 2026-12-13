@@ -1,0 +1,59 @@
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource-variable/schibsted-grotesk/index.css";
+
+:root {
+  /* Color. Dark only: the globe sits in deep water. Hex twins for WebGL live in heat.ts. */
+  --deep-water: #0a1530;
+  --chart-blue: #15264d;
+  --chart-blue-raised: #1c3060;
+  --ice: #e7edf6;
+  --dusk: #8ea0c2;
+  --rule: rgb(142 160 194 / 0.2);
+  /* Borders of inputs and outlined buttons: Dusk at 0.7 keeps 3:1 against the sheet, the fill and deep water.
+     Checked by .scratch/contrast-borders.mjs. */
+  --control-line: rgb(142 160 194 / 0.7);
+  --signal: #ffd23f;
+  --on-signal: #0a1530;
+  --reef: #2fc4b2;
+  --coral: #ff7a66;
+
+  /* Type */
+  --font-display: "Bricolage Grotesque Variable", "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --font-ui: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --text-13: 0.8125rem;
+  --text-15: 0.9375rem;
+  --text-18: 1.125rem;
+  --text-24: 1.5rem;
+  --text-34: 2.125rem;
+  --text-56: 3.5rem;
+  --text-88: 5.5rem;
+
+  /* Shape */
+  --radius-sheet: 14px;
+  --radius-input: 8px;
+  --radius-pill: 999px;
+  --target: 44px;
+  --focus: 2px solid var(--signal);
+
+  /* Layout */
+  --tabbar-h: 56px;
+  --rail-w: 76px;
+  --panel-w: 420px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Motion. The reveal is the one orchestrated moment; everything else answers a tap. */
+  --hold-ms: 450ms;
+  --arc-ms: 700ms;
+  --count-ms: 900ms;
+  --sheet-ms: 260ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sheet-ms: 0ms;
+  }
+}

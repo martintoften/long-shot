@@ -1,0 +1,9 @@
+{"scale":10000,"country":"AD","units":[
+{"id":"67bc39f9-5ddc-444e-9f67-9c190bc54731","level":"region","parent":null,"name":"Escaldes-Engordany","polygons":[[[15392,424972,34,-250,363,-223,187,177,649,64,3,180,-1412,309]]]},
+{"id":"6f76dcc3-3fc8-4f47-8cd9-d5084bcafc3f","level":"region","parent":null,"name":"Andorra la Vella","polygons":[[[15333,425127,-117,102,-613,-184,308,-266,505,-42]]]},
+{"id":"71e72b37-db4e-4671-a3df-27fcbb70e77a","level":"region","parent":null,"name":"Encamp","polygons":[[[15482,425274,44,-133,540,-147,972,-99,220,154,132,504,-1770,-90]]]},
+{"id":"88bfb2bb-da46-46a0-8f66-bee53ab4e3b5","level":"region","parent":null,"name":"La Massana","polygons":[[[14884,425974,-464,63,-138,-240,168,-115,-314,-328,371,47,177,-301,776,138,160,225,-415,6]]]},
+{"id":"97c9fc6b-646a-4826-ad7c-d9a7842138ac","level":"region","parent":null,"name":"Sant Julià de Lòria","polygons":[[[14417,424951,-339,-88,332,-108,114,-385,634,-82,441,158,-183,291,-505,42,-308,266]]]},
+{"id":"ae2579a4-ceaf-47ca-b6df-5c51debc276b","level":"region","parent":null,"name":"Ordino","polygons":[[[16054,426219,-561,340,-703,-43,-109,-207,10,-247,244,-86,276,-510,499,20,-55,360]]]},
+{"id":"c5cf03e2-e677-43cc-a1d1-15fc4c71a422","level":"region","parent":null,"name":"Canillo","polygons":[[[17862,425739,-594,149,89,268,-1275,129,-427,-439,-35,-383,1770,92]]]}
+]}

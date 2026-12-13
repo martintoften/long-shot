@@ -1,0 +1,11 @@
+{"scale":10000,"country":"UM","units":[
+{"id":"0960ec31-e5ea-44d8-9fda-3582ed4e27cb","level":"region","parent":null,"name":"Midway Atoll","polygons":[[[-1773690,282106,-138,71,-148,-220]],[[-1773381,282051,145,22,-44,113]]]},
+{"id":"3566d87e-89a6-408e-99c4-1577eace3b0c","level":"region","parent":null,"name":"Kingman Reef","polygons":[[[-1623388,66409,-1072,80,-655,-228,-1078,-859,-375,-511,-234,-749,40,-735,302,-671,523,-517,1243,-423,1588,39,937,385,466,495,361,1011,-177,1048,-665,857]]]},
+{"id":"3f62d101-f4bf-4e9a-b139-dfc0eb2802eb","level":"region","parent":null,"name":"Howland Island","polygons":[[[-1766223,8186,29,-190,60,-11,-11,131]]]},
+{"id":"504b257b-c0d0-40fd-b346-0d8d96210b3f","level":"region","parent":null,"name":"Jarvis Island","polygons":[[[-1599873,-3660,-262,-123,278,-14]]]},
+{"id":"6ef47ab8-e667-4718-8c67-ac4032462757","level":"region","parent":null,"name":"Baker Island","polygons":[[[-1764791,2008,-78,-80,124,-26]]]},
+{"id":"7de4737b-7328-4015-8ad5-31e468d6986a","level":"region","parent":null,"name":"United States of America (Minor Outlying Islands), Navassa Island (Disputed area USA-HAITI)","polygons":[[[-750288,184138,261,-199,-6,135]]]},
+{"id":"abc90162-cb5f-4517-b401-9879f22682fd","level":"region","parent":null,"name":"Palmyra Atoll","polygons":[[[-1620785,58742,204,40,-304,-52]],[[-1620561,58817,67,34,-60,12]],[[-1620643,58893,-20,22,-64,16,-267,-22,-10,-26]]]},
+{"id":"b1032a5d-e855-4883-a6b7-317584ca5533","level":"region","parent":null,"name":"Johnston Atoll","polygons":[[[-1695194,167342,-274,-64,13,-81]]]},
+{"id":"fde014d4-f73e-4083-92c2-dfd125c532c6","level":"region","parent":null,"name":"Wake Island","polygons":[[[1666014,192972,560,-269,-103,391,-148,-9,139,-262]],[[1666146,193186,66,-131,121,-16,-33,65]]]}
+]}

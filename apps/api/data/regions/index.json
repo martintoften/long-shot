@@ -1,0 +1,2032 @@
+{
+ "source": "Overture Maps divisions 2026-11-18.0 (region, county; class land), Brazil counties from geoBoundaries gbOpen BRA ADM2",
+ "license": "Regions © OpenStreetMap contributors and Overture Maps Foundation, ODbL 1.0, with data from geoBoundaries, Esri Community Maps contributors and LINZ (CC BY 4.0). Brazil's municipalities from geoBoundaries (CC BY 3.0 IGO), source IBGE.",
+ "simplify": "Douglas-Peucker 0.01 deg, coordinates times 10000",
+ "countries": {
+  "AD": {
+   "region": 7,
+   "county": 0,
+   "polygons": 7,
+   "bytes": 1353,
+   "cities": 2,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "AE": {
+   "region": 7,
+   "county": 0,
+   "polygons": 258,
+   "bytes": 17064,
+   "cities": 30,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "AF": {
+   "region": 34,
+   "county": 397,
+   "polygons": 431,
+   "bytes": 184186,
+   "cities": 55,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "AG": {
+   "region": 8,
+   "county": 0,
+   "polygons": 161,
+   "bytes": 6781,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "AL": {
+   "region": 12,
+   "county": 61,
+   "polygons": 97,
+   "bytes": 28916,
+   "cities": 24,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "AM": {
+   "region": 11,
+   "county": 75,
+   "polygons": 93,
+   "bytes": 28176,
+   "cities": 19,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "AO": {
+   "region": 21,
+   "county": 157,
+   "polygons": 189,
+   "bytes": 125982,
+   "cities": 129,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "AR": {
+   "region": 24,
+   "county": 513,
+   "polygons": 1365,
+   "bytes": 319127,
+   "cities": 301,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "AS": {
+   "region": 5,
+   "county": 14,
+   "polygons": 25,
+   "bytes": 3850,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "AT": {
+   "region": 9,
+   "county": 93,
+   "polygons": 108,
+   "bytes": 55680,
+   "cities": 24,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "AU": {
+   "region": 11,
+   "county": 599,
+   "polygons": 6161,
+   "bytes": 674025,
+   "cities": 89,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "AX": {
+   "region": 3,
+   "county": 16,
+   "polygons": 1916,
+   "bytes": 71934,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "AZ": {
+   "region": 80,
+   "county": 0,
+   "polygons": 104,
+   "bytes": 37651,
+   "cities": 65,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BA": {
+   "region": 3,
+   "county": 120,
+   "polygons": 147,
+   "bytes": 44494,
+   "cities": 23,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BB": {
+   "region": 11,
+   "county": 0,
+   "polygons": 14,
+   "bytes": 1976,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BD": {
+   "region": 8,
+   "county": 64,
+   "polygons": 364,
+   "bytes": 74730,
+   "cities": 145,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BE": {
+   "region": 3,
+   "county": 10,
+   "polygons": 61,
+   "bytes": 16459,
+   "cities": 223,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BF": {
+   "region": 13,
+   "county": 45,
+   "polygons": 58,
+   "bytes": 45338,
+   "cities": 74,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BG": {
+   "region": 28,
+   "county": 265,
+   "polygons": 320,
+   "bytes": 112068,
+   "cities": 54,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BH": {
+   "region": 4,
+   "county": 0,
+   "polygons": 50,
+   "bytes": 3154,
+   "cities": 8,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BI": {
+   "region": 18,
+   "county": 119,
+   "polygons": 137,
+   "bytes": 35086,
+   "cities": 14,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BJ": {
+   "region": 12,
+   "county": 77,
+   "polygons": 89,
+   "bytes": 28075,
+   "cities": 66,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BM": {
+   "region": 11,
+   "county": 0,
+   "polygons": 169,
+   "bytes": 6966,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BN": {
+   "region": 4,
+   "county": 38,
+   "polygons": 49,
+   "bytes": 9013,
+   "cities": 7,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BO": {
+   "region": 9,
+   "county": 112,
+   "polygons": 150,
+   "bytes": 115129,
+   "cities": 38,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BR": {
+   "region": 27,
+   "county": 5570,
+   "polygons": 6902,
+   "bytes": 2091348,
+   "cities": 2203,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BS": {
+   "region": 33,
+   "county": 0,
+   "polygons": 917,
+   "bytes": 46540,
+   "cities": 4,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BT": {
+   "region": 20,
+   "county": 0,
+   "polygons": 20,
+   "bytes": 9745,
+   "cities": 4,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BW": {
+   "region": 16,
+   "county": 25,
+   "polygons": 44,
+   "bytes": 22236,
+   "cities": 25,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BY": {
+   "region": 7,
+   "county": 128,
+   "polygons": 158,
+   "bytes": 104751,
+   "cities": 56,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "BZ": {
+   "region": 6,
+   "county": 0,
+   "polygons": 145,
+   "bytes": 8515,
+   "cities": 5,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CA": {
+   "region": 13,
+   "county": 1538,
+   "polygons": 32370,
+   "bytes": 2262477,
+   "cities": 296,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CD": {
+   "region": 26,
+   "county": 189,
+   "polygons": 215,
+   "bytes": 206911,
+   "cities": 113,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CF": {
+   "region": 17,
+   "county": 72,
+   "polygons": 89,
+   "bytes": 65895,
+   "cities": 33,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CG": {
+   "region": 12,
+   "county": 46,
+   "polygons": 58,
+   "bytes": 37943,
+   "cities": 23,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CH": {
+   "region": 26,
+   "county": 169,
+   "polygons": 247,
+   "bytes": 64500,
+   "cities": 73,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CI": {
+   "region": 14,
+   "county": 31,
+   "polygons": 45,
+   "bytes": 47329,
+   "cities": 180,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CK": {
+   "region": 11,
+   "county": 0,
+   "polygons": 63,
+   "bytes": 3646,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CL": {
+   "region": 16,
+   "county": 56,
+   "polygons": 11855,
+   "bytes": 690285,
+   "cities": 139,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CM": {
+   "region": 10,
+   "county": 58,
+   "polygons": 95,
+   "bytes": 59434,
+   "cities": 87,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CN": {
+   "region": 32,
+   "county": 336,
+   "polygons": 2632,
+   "bytes": 946024,
+   "cities": 1911,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CO": {
+   "region": 33,
+   "county": 1122,
+   "polygons": 1203,
+   "bytes": 429558,
+   "cities": 307,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CR": {
+   "region": 7,
+   "county": 84,
+   "polygons": 322,
+   "bytes": 39692,
+   "cities": 35,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CU": {
+   "region": 16,
+   "county": 167,
+   "polygons": 1402,
+   "bytes": 129836,
+   "cities": 122,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CV": {
+   "region": 22,
+   "county": 32,
+   "polygons": 106,
+   "bytes": 13482,
+   "cities": 4,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CY": {
+   "region": 6,
+   "county": 0,
+   "polygons": 8,
+   "bytes": 2957,
+   "cities": 15,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "CZ": {
+   "region": 14,
+   "county": 76,
+   "polygons": 90,
+   "bytes": 61853,
+   "cities": 116,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "DE": {
+   "region": 16,
+   "county": 399,
+   "polygons": 824,
+   "bytes": 269704,
+   "cities": 954,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "DJ": {
+   "region": 6,
+   "county": 0,
+   "polygons": 12,
+   "bytes": 2330,
+   "cities": 7,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "DK": {
+   "region": 5,
+   "county": 98,
+   "polygons": 1873,
+   "bytes": 110586,
+   "cities": 64,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "DM": {
+   "region": 10,
+   "county": 0,
+   "polygons": 11,
+   "bytes": 1956,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "DO": {
+   "region": 32,
+   "county": 157,
+   "polygons": 360,
+   "bytes": 62575,
+   "cities": 45,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "DZ": {
+   "region": 69,
+   "county": 548,
+   "polygons": 715,
+   "bytes": 243193,
+   "cities": 295,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "EC": {
+   "region": 24,
+   "county": 221,
+   "polygons": 473,
+   "bytes": 122380,
+   "cities": 71,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "EE": {
+   "region": 15,
+   "county": 78,
+   "polygons": 2368,
+   "bytes": 120556,
+   "cities": 6,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "EG": {
+   "region": 28,
+   "county": 365,
+   "polygons": 560,
+   "bytes": 116461,
+   "cities": 235,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "EH": {
+   "region": 2,
+   "county": 6,
+   "polygons": 10,
+   "bytes": 5896,
+   "cities": 4,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "ER": {
+   "region": 6,
+   "county": 58,
+   "polygons": 644,
+   "bytes": 50719,
+   "cities": 8,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "ES": {
+   "region": 20,
+   "county": 50,
+   "polygons": 2968,
+   "bytes": 184297,
+   "cities": 543,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "ET": {
+   "region": 14,
+   "county": 74,
+   "polygons": 95,
+   "bytes": 82888,
+   "cities": 232,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "FI": {
+   "region": 18,
+   "county": 66,
+   "polygons": 6971,
+   "bytes": 346182,
+   "cities": 78,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "FJ": {
+   "region": 5,
+   "county": 14,
+   "polygons": 467,
+   "bytes": 32302,
+   "cities": 7,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "FM": {
+   "region": 4,
+   "county": 0,
+   "polygons": 141,
+   "bytes": 5862,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "FO": {
+   "region": 6,
+   "county": 0,
+   "polygons": 90,
+   "bytes": 5307,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "FR": {
+   "region": 13,
+   "county": 97,
+   "polygons": 3936,
+   "bytes": 269412,
+   "cities": 656,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GA": {
+   "region": 9,
+   "county": 49,
+   "polygons": 69,
+   "bytes": 33225,
+   "cities": 15,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GB": {
+   "region": 4,
+   "county": 216,
+   "polygons": 1163,
+   "bytes": 178239,
+   "cities": 798,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GD": {
+   "region": 7,
+   "county": 0,
+   "polygons": 62,
+   "bytes": 3297,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GE": {
+   "region": 12,
+   "county": 77,
+   "polygons": 90,
+   "bytes": 41293,
+   "cities": 17,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GF": {
+   "region": 3,
+   "county": 22,
+   "polygons": 165,
+   "bytes": 21812,
+   "cities": 5,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GG": {
+   "region": 3,
+   "county": 10,
+   "polygons": 110,
+   "bytes": 5304,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GH": {
+   "region": 16,
+   "county": 261,
+   "polygons": 283,
+   "bytes": 112862,
+   "cities": 96,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GL": {
+   "region": 6,
+   "county": 0,
+   "polygons": 4384,
+   "bytes": 249949,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GM": {
+   "region": 7,
+   "county": 48,
+   "polygons": 62,
+   "bytes": 13527,
+   "cities": 29,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GN": {
+   "region": 8,
+   "county": 34,
+   "polygons": 75,
+   "bytes": 40565,
+   "cities": 48,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GP": {
+   "region": 2,
+   "county": 0,
+   "polygons": 52,
+   "bytes": 2463,
+   "cities": 10,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GQ": {
+   "region": 8,
+   "county": 28,
+   "polygons": 118,
+   "bytes": 13000,
+   "cities": 5,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GR": {
+   "region": 14,
+   "county": 332,
+   "polygons": 2974,
+   "bytes": 216529,
+   "cities": 116,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GS": {
+   "region": 2,
+   "county": 0,
+   "polygons": 52,
+   "bytes": 4708,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GT": {
+   "region": 22,
+   "county": 316,
+   "polygons": 339,
+   "bytes": 87014,
+   "cities": 102,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GU": {
+   "region": 19,
+   "county": 0,
+   "polygons": 42,
+   "bytes": 4134,
+   "cities": 5,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GW": {
+   "region": 9,
+   "county": 38,
+   "polygons": 218,
+   "bytes": 28044,
+   "cities": 9,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "GY": {
+   "region": 10,
+   "county": 115,
+   "polygons": 167,
+   "bytes": 47719,
+   "cities": 3,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "HK": {
+   "region": 18,
+   "county": 0,
+   "polygons": 31,
+   "bytes": 4264,
+   "cities": 135,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "HN": {
+   "region": 18,
+   "county": 298,
+   "polygons": 498,
+   "bytes": 94517,
+   "cities": 64,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "HR": {
+   "region": 21,
+   "county": 555,
+   "polygons": 1948,
+   "bytes": 190237,
+   "cities": 25,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "HT": {
+   "region": 10,
+   "county": 42,
+   "polygons": 212,
+   "bytes": 27120,
+   "cities": 32,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "HU": {
+   "region": 20,
+   "county": 174,
+   "polygons": 195,
+   "bytes": 85249,
+   "cities": 89,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "ID": {
+   "region": 38,
+   "county": 514,
+   "polygons": 12643,
+   "bytes": 887387,
+   "cities": 444,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "IE": {
+   "region": 26,
+   "county": 0,
+   "polygons": 1015,
+   "bytes": 63381,
+   "cities": 40,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "IL": {
+   "region": 6,
+   "county": 14,
+   "polygons": 24,
+   "bytes": 9398,
+   "cities": 108,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "IM": {
+   "region": 24,
+   "county": 0,
+   "polygons": 55,
+   "bytes": 5206,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "IN": {
+   "region": 37,
+   "county": 787,
+   "polygons": 2275,
+   "bytes": 837465,
+   "cities": 3662,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "IQ": {
+   "region": 19,
+   "county": 129,
+   "polygons": 148,
+   "bytes": 67223,
+   "cities": 104,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "IR": {
+   "region": 31,
+   "county": 480,
+   "polygons": 709,
+   "bytes": 259481,
+   "cities": 418,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "IS": {
+   "region": 8,
+   "county": 61,
+   "polygons": 456,
+   "bytes": 63492,
+   "cities": 6,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "IT": {
+   "region": 20,
+   "county": 109,
+   "polygons": 2300,
+   "bytes": 175498,
+   "cities": 597,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "JE": {
+   "region": 12,
+   "county": 55,
+   "polygons": 244,
+   "bytes": 17077,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "JM": {
+   "region": 14,
+   "county": 0,
+   "polygons": 16,
+   "bytes": 4199,
+   "cities": 12,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "JO": {
+   "region": 12,
+   "county": 51,
+   "polygons": 63,
+   "bytes": 19636,
+   "cities": 31,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "JP": {
+   "region": 47,
+   "county": 1742,
+   "polygons": 3115,
+   "bytes": 557955,
+   "cities": 1173,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "KE": {
+   "region": 48,
+   "county": 297,
+   "polygons": 489,
+   "bytes": 133597,
+   "cities": 116,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "KG": {
+   "region": 9,
+   "county": 57,
+   "polygons": 79,
+   "bytes": 52919,
+   "cities": 29,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "KH": {
+   "region": 25,
+   "county": 197,
+   "polygons": 323,
+   "bytes": 82036,
+   "cities": 46,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "KI": {
+   "region": 3,
+   "county": 0,
+   "polygons": 130,
+   "bytes": 6262,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "KM": {
+   "region": 3,
+   "county": 17,
+   "polygons": 50,
+   "bytes": 5190,
+   "cities": 3,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "KN": {
+   "region": 2,
+   "county": 14,
+   "polygons": 18,
+   "bytes": 2860,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "KP": {
+   "region": 13,
+   "county": 0,
+   "polygons": 124,
+   "bytes": 22992,
+   "cities": 94,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "KR": {
+   "region": 16,
+   "county": 229,
+   "polygons": 1509,
+   "bytes": 143372,
+   "cities": 145,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "KW": {
+   "region": 6,
+   "county": 137,
+   "polygons": 159,
+   "bytes": 24774,
+   "cities": 13,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "KY": {
+   "region": 6,
+   "county": 0,
+   "polygons": 28,
+   "bytes": 1885,
+   "cities": 2,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "KZ": {
+   "region": 20,
+   "county": 227,
+   "polygons": 345,
+   "bytes": 243629,
+   "cities": 83,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "LA": {
+   "region": 18,
+   "county": 148,
+   "polygons": 166,
+   "bytes": 74095,
+   "cities": 17,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "LB": {
+   "region": 9,
+   "county": 25,
+   "polygons": 75,
+   "bytes": 13206,
+   "cities": 17,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "LC": {
+   "region": 10,
+   "county": 0,
+   "polygons": 10,
+   "bytes": 1894,
+   "cities": 2,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "LI": {
+   "region": 11,
+   "county": 0,
+   "polygons": 30,
+   "bytes": 2798,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "LK": {
+   "region": 9,
+   "county": 25,
+   "polygons": 142,
+   "bytes": 26102,
+   "cities": 60,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "LR": {
+   "region": 15,
+   "county": 141,
+   "polygons": 156,
+   "bytes": 52594,
+   "cities": 16,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "LS": {
+   "region": 10,
+   "county": 78,
+   "polygons": 88,
+   "bytes": 33379,
+   "cities": 10,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "LT": {
+   "region": 10,
+   "county": 60,
+   "polygons": 117,
+   "bytes": 49216,
+   "cities": 20,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "LU": {
+   "region": 12,
+   "county": 100,
+   "polygons": 113,
+   "bytes": 21493,
+   "cities": 3,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "LV": {
+   "region": 42,
+   "county": 0,
+   "polygons": 43,
+   "bytes": 25965,
+   "cities": 14,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "LY": {
+   "region": 23,
+   "county": 0,
+   "polygons": 26,
+   "bytes": 12038,
+   "cities": 59,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MA": {
+   "region": 11,
+   "county": 69,
+   "polygons": 208,
+   "bytes": 67395,
+   "cities": 174,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MD": {
+   "region": 37,
+   "county": 0,
+   "polygons": 53,
+   "bytes": 21994,
+   "cities": 22,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "ME": {
+   "region": 25,
+   "county": 0,
+   "polygons": 64,
+   "bytes": 10061,
+   "cities": 8,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MG": {
+   "region": 24,
+   "county": 119,
+   "polygons": 377,
+   "bytes": 134497,
+   "cities": 106,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MH": {
+   "region": 24,
+   "county": 0,
+   "polygons": 288,
+   "bytes": 12747,
+   "cities": 2,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MK": {
+   "region": 71,
+   "county": 10,
+   "polygons": 83,
+   "bytes": 24373,
+   "cities": 35,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "ML": {
+   "region": 20,
+   "county": 49,
+   "polygons": 69,
+   "bytes": 54752,
+   "cities": 58,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MM": {
+   "region": 17,
+   "county": 360,
+   "polygons": 1501,
+   "bytes": 261520,
+   "cities": 160,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MN": {
+   "region": 22,
+   "county": 340,
+   "polygons": 365,
+   "bytes": 154722,
+   "cities": 24,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MO": {
+   "region": 8,
+   "county": 0,
+   "polygons": 10,
+   "bytes": 1452,
+   "cities": 6,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MP": {
+   "region": 4,
+   "county": 0,
+   "polygons": 16,
+   "bytes": 1419,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MQ": {
+   "region": 4,
+   "county": 0,
+   "polygons": 66,
+   "bytes": 3463,
+   "cities": 8,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MR": {
+   "region": 15,
+   "county": 57,
+   "polygons": 72,
+   "bytes": 27542,
+   "cities": 26,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MS": {
+   "region": 3,
+   "county": 0,
+   "polygons": 6,
+   "bytes": 654,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MT": {
+   "region": 68,
+   "county": 0,
+   "polygons": 98,
+   "bytes": 12210,
+   "cities": 7,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MU": {
+   "region": 12,
+   "county": 0,
+   "polygons": 81,
+   "bytes": 5284,
+   "cities": 14,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MV": {
+   "region": 21,
+   "county": 0,
+   "polygons": 430,
+   "bytes": 16602,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MW": {
+   "region": 3,
+   "county": 82,
+   "polygons": 184,
+   "bytes": 35896,
+   "cities": 23,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MX": {
+   "region": 32,
+   "county": 2475,
+   "polygons": 4296,
+   "bytes": 986044,
+   "cities": 606,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MY": {
+   "region": 16,
+   "county": 158,
+   "polygons": 1249,
+   "bytes": 127543,
+   "cities": 350,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "MZ": {
+   "region": 11,
+   "county": 161,
+   "polygons": 364,
+   "bytes": 116632,
+   "cities": 66,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "NA": {
+   "region": 14,
+   "county": 109,
+   "polygons": 123,
+   "bytes": 59204,
+   "cities": 18,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "NC": {
+   "region": 3,
+   "county": 33,
+   "polygons": 416,
+   "bytes": 31284,
+   "cities": 3,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "NE": {
+   "region": 8,
+   "county": 41,
+   "polygons": 49,
+   "bytes": 25953,
+   "cities": 42,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "NG": {
+   "region": 37,
+   "county": 773,
+   "polygons": 823,
+   "bytes": 277742,
+   "cities": 267,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "NI": {
+   "region": 17,
+   "county": 153,
+   "polygons": 253,
+   "bytes": 57951,
+   "cities": 37,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "NL": {
+   "region": 12,
+   "county": 342,
+   "polygons": 422,
+   "bytes": 85772,
+   "cities": 232,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "NO": {
+   "region": 15,
+   "county": 357,
+   "polygons": 10046,
+   "bytes": 591423,
+   "cities": 41,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "NP": {
+   "region": 7,
+   "county": 77,
+   "polygons": 84,
+   "bytes": 49279,
+   "cities": 45,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "NR": {
+   "region": 8,
+   "county": 14,
+   "polygons": 22,
+   "bytes": 3703,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "NZ": {
+   "region": 17,
+   "county": 88,
+   "polygons": 2043,
+   "bytes": 172586,
+   "cities": 47,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "OM": {
+   "region": 11,
+   "county": 61,
+   "polygons": 459,
+   "bytes": 50629,
+   "cities": 28,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "PA": {
+   "region": 14,
+   "county": 84,
+   "polygons": 646,
+   "bytes": 73611,
+   "cities": 20,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "PE": {
+   "region": 25,
+   "county": 196,
+   "polygons": 256,
+   "bytes": 189257,
+   "cities": 135,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "PF": {
+   "region": 5,
+   "county": 48,
+   "polygons": 2909,
+   "bytes": 114483,
+   "cities": 3,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "PG": {
+   "region": 22,
+   "county": 87,
+   "polygons": 2791,
+   "bytes": 188962,
+   "cities": 13,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "PH": {
+   "region": 18,
+   "county": 83,
+   "polygons": 2592,
+   "bytes": 191770,
+   "cities": 495,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "PK": {
+   "region": 7,
+   "county": 39,
+   "polygons": 141,
+   "bytes": 78558,
+   "cities": 365,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "PL": {
+   "region": 16,
+   "county": 380,
+   "polygons": 481,
+   "bytes": 228115,
+   "cities": 343,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "PR": {
+   "region": 78,
+   "county": 0,
+   "polygons": 157,
+   "bytes": 18619,
+   "cities": 21,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "PT": {
+   "region": 20,
+   "county": 308,
+   "polygons": 1405,
+   "bytes": 133559,
+   "cities": 172,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "PW": {
+   "region": 16,
+   "county": 0,
+   "polygons": 63,
+   "bytes": 4556,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "PY": {
+   "region": 18,
+   "county": 10,
+   "polygons": 33,
+   "bytes": 26070,
+   "cities": 30,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "QA": {
+   "region": 8,
+   "county": 79,
+   "polygons": 187,
+   "bytes": 22530,
+   "cities": 10,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "RE": {
+   "region": 24,
+   "county": 0,
+   "polygons": 27,
+   "bytes": 4878,
+   "cities": 14,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "RO": {
+   "region": 42,
+   "county": 3179,
+   "polygons": 3270,
+   "bytes": 709884,
+   "cities": 122,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "RS": {
+   "region": 2,
+   "county": 25,
+   "polygons": 28,
+   "bytes": 25142,
+   "cities": 51,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "RU": {
+   "region": 83,
+   "county": 2304,
+   "polygons": 11852,
+   "bytes": 2935181,
+   "cities": 968,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "RW": {
+   "region": 5,
+   "county": 30,
+   "polygons": 35,
+   "bytes": 13124,
+   "cities": 45,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SA": {
+   "region": 13,
+   "county": 149,
+   "polygons": 1523,
+   "bytes": 185368,
+   "cities": 95,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SB": {
+   "region": 10,
+   "county": 66,
+   "polygons": 2074,
+   "bytes": 95092,
+   "cities": 3,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SC": {
+   "region": 27,
+   "county": 0,
+   "polygons": 130,
+   "bytes": 8047,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SD": {
+   "region": 18,
+   "county": 189,
+   "polygons": 255,
+   "bytes": 92381,
+   "cities": 76,
+   "noRegion": 1,
+   "noCounty": 1
+  },
+  "SE": {
+   "region": 21,
+   "county": 292,
+   "polygons": 7217,
+   "bytes": 449653,
+   "cities": 99,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SG": {
+   "region": 5,
+   "county": 55,
+   "polygons": 162,
+   "bytes": 14377,
+   "cities": 31,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SH": {
+   "region": 3,
+   "county": 0,
+   "polygons": 8,
+   "bytes": 799,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SI": {
+   "region": 212,
+   "county": 0,
+   "polygons": 214,
+   "bytes": 46518,
+   "cities": 9,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SK": {
+   "region": 8,
+   "county": 80,
+   "polygons": 88,
+   "bytes": 40689,
+   "cities": 58,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SL": {
+   "region": 5,
+   "county": 15,
+   "polygons": 142,
+   "bytes": 20907,
+   "cities": 13,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SM": {
+   "region": 9,
+   "county": 0,
+   "polygons": 10,
+   "bytes": 1459,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SN": {
+   "region": 14,
+   "county": 46,
+   "polygons": 84,
+   "bytes": 34506,
+   "cities": 66,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SO": {
+   "region": 19,
+   "county": 89,
+   "polygons": 268,
+   "bytes": 32303,
+   "cities": 42,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SR": {
+   "region": 10,
+   "county": 63,
+   "polygons": 76,
+   "bytes": 28983,
+   "cities": 2,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SS": {
+   "region": 12,
+   "county": 79,
+   "polygons": 91,
+   "bytes": 52954,
+   "cities": 15,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "ST": {
+   "region": 0,
+   "county": 7,
+   "polygons": 49,
+   "bytes": 2760,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SV": {
+   "region": 14,
+   "county": 272,
+   "polygons": 290,
+   "bytes": 57170,
+   "cities": 35,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SY": {
+   "region": 15,
+   "county": 67,
+   "polygons": 100,
+   "bytes": 38874,
+   "cities": 89,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "SZ": {
+   "region": 4,
+   "county": 53,
+   "polygons": 57,
+   "bytes": 17237,
+   "cities": 3,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TC": {
+   "region": 6,
+   "county": 0,
+   "polygons": 71,
+   "bytes": 4562,
+   "cities": 2,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TD": {
+   "region": 23,
+   "county": 70,
+   "polygons": 93,
+   "bytes": 45869,
+   "cities": 46,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TG": {
+   "region": 5,
+   "county": 37,
+   "polygons": 42,
+   "bytes": 15616,
+   "cities": 19,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TH": {
+   "region": 77,
+   "county": 928,
+   "polygons": 2007,
+   "bytes": 388790,
+   "cities": 296,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TJ": {
+   "region": 5,
+   "county": 61,
+   "polygons": 74,
+   "bytes": 41174,
+   "cities": 31,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TL": {
+   "region": 14,
+   "county": 70,
+   "polygons": 93,
+   "bytes": 21162,
+   "cities": 10,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TM": {
+   "region": 6,
+   "county": 74,
+   "polygons": 144,
+   "bytes": 41224,
+   "cities": 38,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TN": {
+   "region": 24,
+   "county": 266,
+   "polygons": 451,
+   "bytes": 98295,
+   "cities": 126,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TO": {
+   "region": 5,
+   "county": 22,
+   "polygons": 146,
+   "bytes": 10219,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TR": {
+   "region": 81,
+   "county": 974,
+   "polygons": 1466,
+   "bytes": 454815,
+   "cities": 414,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TT": {
+   "region": 15,
+   "county": 0,
+   "polygons": 83,
+   "bytes": 5855,
+   "cities": 14,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TV": {
+   "region": 8,
+   "county": 34,
+   "polygons": 69,
+   "bytes": 7385,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TW": {
+   "region": 22,
+   "county": 0,
+   "polygons": 211,
+   "bytes": 17541,
+   "cities": 67,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "TZ": {
+   "region": 31,
+   "county": 195,
+   "polygons": 620,
+   "bytes": 158308,
+   "cities": 221,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "UA": {
+   "region": 27,
+   "county": 151,
+   "polygons": 378,
+   "bytes": 217387,
+   "cities": 268,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "UG": {
+   "region": 4,
+   "county": 146,
+   "polygons": 150,
+   "bytes": 57267,
+   "cities": 139,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "UM": {
+   "region": 9,
+   "county": 0,
+   "polygons": 13,
+   "bytes": 1769,
+   "cities": 0,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "US": {
+   "region": 51,
+   "county": 3134,
+   "polygons": 16917,
+   "bytes": 1857568,
+   "cities": 2702,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "UY": {
+   "region": 19,
+   "county": 124,
+   "polygons": 148,
+   "bytes": 54012,
+   "cities": 31,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "UZ": {
+   "region": 14,
+   "county": 203,
+   "polygons": 243,
+   "bytes": 99018,
+   "cities": 108,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "VC": {
+   "region": 6,
+   "county": 0,
+   "polygons": 70,
+   "bytes": 3418,
+   "cities": 2,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "VE": {
+   "region": 25,
+   "county": 348,
+   "polygons": 644,
+   "bytes": 203450,
+   "cities": 211,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "VG": {
+   "region": 5,
+   "county": 0,
+   "polygons": 59,
+   "bytes": 3192,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "VI": {
+   "region": 2,
+   "county": 0,
+   "polygons": 24,
+   "bytes": 1489,
+   "cities": 2,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "VN": {
+   "region": 34,
+   "county": 0,
+   "polygons": 411,
+   "bytes": 52537,
+   "cities": 305,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "VU": {
+   "region": 6,
+   "county": 65,
+   "polygons": 253,
+   "bytes": 25577,
+   "cities": 2,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "WF": {
+   "region": 3,
+   "county": 0,
+   "polygons": 4,
+   "bytes": 592,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "WS": {
+   "region": 12,
+   "county": 0,
+   "polygons": 40,
+   "bytes": 3885,
+   "cities": 1,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "XK": {
+   "region": 7,
+   "county": 38,
+   "polygons": 47,
+   "bytes": 17555,
+   "cities": 21,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "YE": {
+   "region": 22,
+   "county": 0,
+   "polygons": 98,
+   "bytes": 19004,
+   "cities": 25,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "YT": {
+   "region": 17,
+   "county": 0,
+   "polygons": 64,
+   "bytes": 4525,
+   "cities": 5,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "ZA": {
+   "region": 9,
+   "county": 52,
+   "polygons": 116,
+   "bytes": 115292,
+   "cities": 296,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "ZM": {
+   "region": 10,
+   "county": 116,
+   "polygons": 126,
+   "bytes": 98159,
+   "cities": 77,
+   "noRegion": 0,
+   "noCounty": 0
+  },
+  "ZW": {
+   "region": 10,
+   "county": 59,
+   "polygons": 69,
+   "bytes": 54136,
+   "cities": 29,
+   "noRegion": 0,
+   "noCounty": 0
+  }
+ }
+}

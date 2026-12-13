@@ -1,0 +1,18 @@
+{"scale":10000,"country":"KN","units":[
+{"id":"2b8c583c-bacc-41a5-8786-130f4f9f132a","level":"region","parent":null,"name":"Nevis","polygons":[[[-626300,171352,241,-400,516,116,146,368,-57,369,-342,270,-291,-18]]]},
+{"id":"840d189a-b999-4824-a53d-9dc715eedb1e","level":"region","parent":null,"name":"Saint Kitts","polygons":[[[-626102,172265,-7,5,2,-5]],[[-627610,173862,-582,311,-389,-200,-60,-270,753,-672,779,-92,434,-243,97,-562,316,138,4,234,-561,337,-222,499]]]},
+{"id":"2d0f02a0-d9fd-439e-a074-7f8fce885a9e","level":"county","parent":1,"name":"Saint Paul Capisterre","polygons":[[[-628211,174158,-405,-263,509,-178,-136,108]]]},
+{"id":"2e35d0b3-b4fe-42d8-8adb-4620a0fea90f","level":"county","parent":0,"name":"Saint James Windward","polygons":[[[-625466,171448,-95,497,-558,87,286,-495]]]},
+{"id":"2fdd8e8b-e244-4194-a022-cfcbcb7ca31b","level":"county","parent":1,"name":"Saint Thomas Middle Island","polygons":[[[-628417,173495,476,-382,268,248,-434,356]]]},
+{"id":"3f8ad4ff-7ba8-43b8-a8d4-ce46a2fbbcfa","level":"county","parent":1,"name":"Saint Peter Basseterre","polygons":[[[-626883,172914,-207,486,-451,-68,71,-165]]]},
+{"id":"401f003c-bf67-4c4e-b237-4929589457be","level":"county","parent":1,"name":"Christ Church Nichola Town","polygons":[[[-627868,173434,273,-91,187,424,-291,107,-249,-330]]]},
+{"id":"6ee32ba7-ff20-4ad3-b793-f3c45bc8b510","level":"county","parent":0,"name":"Saint John Figtree","polygons":[[[-625775,171034,-58,503,-502,-208,242,-362]]]},
+{"id":"7a24d7a7-39a7-4d3e-9415-0affb9c22931","level":"county","parent":1,"name":"Saint George Basseterre","polygons":[[[-626102,172265,-7,5,2,-5]],[[-627462,172982,804,-300,80,-548,317,139,3,233,-168,-1,-404,437,-721,314]]]},
+{"id":"8da7bec8-b346-4192-b85b-c5f3d1befaf4","level":"county","parent":1,"name":"Saint Anne Sandy Point","polygons":[[[-628477,173837,-139,58,-25,-194,211,-239,322,248]]]},
+{"id":"95345ad2-457a-48c3-b7cb-849bc1a97041","level":"county","parent":0,"name":"Saint George Gingerland","polygons":[[[-625833,171537,58,-503,232,34,139,357]]]},
+{"id":"a8e72247-4260-4baa-956e-7d9a25d4205e","level":"county","parent":1,"name":"Saint Mary Cayon","polygons":[[[-627195,173353,105,47,-318,367,-187,-424]]]},
+{"id":"d4c61dbc-07b5-4e62-ac9a-da0b945c324d","level":"county","parent":1,"name":"Trinity Palmetto Point","polygons":[[[-627855,173229,-35,-197,424,-103,-75,403]]]},
+{"id":"d7cf8744-5094-4899-984a-4e56b1005ac1","level":"county","parent":1,"name":"Saint John Capisterre","polygons":[[[-627749,173823,101,69,-150,147,-414,128,-31,-342,295,-281]]]},
+{"id":"fe50da43-9118-44d0-b71e-f0be070bb038","level":"county","parent":0,"name":"Saint Thomas Lowland","polygons":[[[-626008,171824,-172,100,-112,-472,459,85]]]},
+{"id":"fe8666c7-3093-474d-8285-dbb5343f9492","level":"county","parent":0,"name":"Saint Paul Charlestown","polygons":[[[-626100,171429,-204,-88,471,196]]]}
+]}

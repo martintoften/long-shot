@@ -1,0 +1,11 @@
+{"scale":10000,"country":"SM","units":[
+{"id":"0e3b4ec5-969d-4d7b-8933-56cd22600cb5","level":"region","parent":null,"name":"Faetano","polygons":[[[125077,439338,81,97,-323,24,-136,-248,235,-63]]]},
+{"id":"1e72b9d1-9095-4375-8a6f-2ee9e9b31687","level":"region","parent":null,"name":"Chiesanuova","polygons":[[[124342,439023,-29,243,-167,59,-58,-303]]]},
+{"id":"2f0de6b8-e3cb-481f-aada-0fb6e7c897ae","level":"region","parent":null,"name":"Domagnano","polygons":[[[125145,439414,-70,233,-487,-180]]]},
+{"id":"3409ba2f-789d-44c6-87b7-941101df5480","level":"region","parent":null,"name":"Borgo Maggiore","polygons":[[[124544,439651,-210,-225,344,-223,119,173]]]},
+{"id":"52b72f14-9d1d-4487-a02b-0d06942d7d30","level":"region","parent":null,"name":"Serravalle","polygons":[[[125145,439907,-657,-247,587,-13]]]},
+{"id":"5b1df330-d824-41fa-874c-fcb749eb01d2","level":"region","parent":null,"name":"Acquaviva","polygons":[[[124392,439562,-368,-29,98,-166]]]},
+{"id":"874eb4a1-d3d1-4627-a9d5-b91d8df7fc68","level":"region","parent":null,"name":"Fiorentino","polygons":[[[124700,439212,-382,-65,30,-114,332,-79]]]},
+{"id":"87cc7338-36fc-46c0-81a4-b77987e4fa9b","level":"region","parent":null,"name":"Città di San Marino","polygons":[[[124535,439175,-36,198,-379,-10,193,-219]]]},
+{"id":"e4355523-b57f-4cc4-83c1-72ae7428fd55","level":"region","parent":null,"name":"Montegiardino","polygons":[[[124684,438966,-4,-12,19,20]],[[124780,439209,-84,-231,178,-13,81,131]]]}
+]}

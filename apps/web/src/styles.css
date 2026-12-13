@@ -1,0 +1,23 @@
+:root {
+  color-scheme: dark;
+  background: #0a1530;
+  color: #e7edf6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}

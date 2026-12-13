@@ -1,0 +1,12 @@
+{"scale":10000,"country":"DM","units":[
+{"id":"0f7d5d60-c1e1-449b-83eb-04b532363827","level":"region","parent":null,"name":"Saint Mark Parish","polygons":[[[-613452,152496,-289,-354,398,-31]]]},
+{"id":"2b843627-4271-4bdc-b8bc-6318936b5d2a","level":"region","parent":null,"name":"Saint John Parish","polygons":[[[-614326,156028,-119,364,-148,-10,-32,-429,-162,-99,225,-145,-236,-348,794,-276]]]},
+{"id":"5d0c1ff4-aaa5-491c-91cd-cce0f1365d9c","level":"region","parent":null,"name":"Saint Patrick Parish","polygons":[[[-613318,152855,-150,-293,167,-447,201,316,505,77,128,915,-474,-97]],[[-612443,152971,9,2,2,4]]]},
+{"id":"8e0ee588-b5cb-41fd-b8c2-1f180c6ccc0e","level":"region","parent":null,"name":"Saint Luke Parish","polygons":[[[-613466,152596,-289,115,20,-300,82,-69]]]},
+{"id":"8f6c8b94-2a51-496e-96f7-b51b2933c4aa","level":"region","parent":null,"name":"Saint Joseph Parish","polygons":[[[-614404,154763,-101,-324,298,-542,630,58,413,403,-13,281,-220,179,-646,190]]]},
+{"id":"96cb3777-b996-4c46-b687-c9b45d1fa73a","level":"region","parent":null,"name":"Saint Andrew Parish","polygons":[[[-612781,155151,76,223,-245,138,-78,333,-869,98,-281,422,-267,27,90,-462,198,-127,-27,-392,319,-524,512,-87,190,-308,396,360]]]},
+{"id":"bde66464-3aa8-46a4-b8a9-9ea1c150874c","level":"region","parent":null,"name":"Saint Paul Parish","polygons":[[[-614143,153866,235,-690,281,21,420,345,-110,553]]]},
+{"id":"dc40b708-1d2c-41aa-ae0c-bcef6275b0b7","level":"region","parent":null,"name":"Saint David Parish","polygons":[[[-612475,153423,-49,477,123,51,-175,413,163,293,-230,545,-622,-942,-24,-549,266,-468]]]},
+{"id":"e59b81ca-3f35-4ebd-8b4c-51b5ee41a78c","level":"region","parent":null,"name":"Saint Peter Parish","polygons":[[[-614740,155354,197,-735,570,387]]]},
+{"id":"fd88eb2f-2f8e-40e6-bf6f-358d5b5e1772","level":"region","parent":null,"name":"Saint George Parish","polygons":[[[-613910,152989,155,-278,289,-115,418,470,15,343,-189,115,-405,-327,-271,-11]]]}
+]}

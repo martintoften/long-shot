@@ -1,0 +1,157 @@
+.globe-root {
+  position: relative;
+  /* globe.gl's marker layer sets its own z-index. Keep it inside the globe, under any UI around it. */
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  /* Deep water, falling off a shade toward the corners so space reads as depth. */
+  background: radial-gradient(ellipse at 50% 45%, #0a1530 0%, #0a1530 35%, #060d20 100%);
+  /* Long press must reach our handlers, not the browser's selection, callout or scroll. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.globe-mount {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 700ms ease-out;
+}
+
+.globe-root[data-ready="true"] .globe-mount {
+  opacity: 1;
+}
+
+.globe-mount canvas {
+  display: block;
+  outline: none;
+}
+
+.hold-ring {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px rgb(10 21 48 / 0.8));
+}
+
+.hold-tick {
+  stroke: rgb(231 237 246 / 0.4);
+  stroke-width: 3;
+  stroke-linecap: round;
+  /* Tick i lights at i/24 of the hold, so the compass fills clockwise from north. */
+  animation: hold-tick-on 1ms linear forwards;
+  animation-delay: calc(var(--i) * var(--hold-ms) / 24);
+}
+
+.hold-ring-still {
+  display: none;
+  fill: none;
+  stroke: #ffd23f;
+  stroke-width: 6;
+}
+
+.hold-ring[data-done] {
+  animation: hold-pulse 220ms ease-out forwards;
+}
+
+.hold-ring[data-done] .hold-tick {
+  stroke: #ffd23f;
+}
+
+@keyframes hold-tick-on {
+  to {
+    stroke: #ffd23f;
+  }
+}
+
+@keyframes hold-pulse {
+  to {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hold-tick {
+    display: none;
+  }
+
+  .hold-ring-still {
+    display: block;
+  }
+
+  .hold-ring[data-done],
+  .globe-marker svg,
+  .truth-dot,
+  .heat-dot {
+    animation: none;
+  }
+}
+
+/* Markers live in globe.gl's CSS2D layer. Each is a zero-size anchor at the exact point. */
+.globe-marker {
+  position: relative;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.globe-marker svg {
+  position: absolute;
+  left: -16px;
+  bottom: 0;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+  animation: pin-drop 260ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+/* The truth is a white ring, so the yellow pin stays the only filled mark. */
+.truth-dot {
+  position: absolute;
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3.5px solid #fff;
+  box-sizing: border-box;
+  box-shadow: 0 0 0 1.5px rgb(10 21 48 / 0.85), inset 0 0 0 1.5px rgb(10 21 48 / 0.85);
+  animation: pin-drop 260ms ease-out;
+}
+
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.7);
+  }
+}
+
+/* Heat dots take the pointer so desktop hover shows the label as a native tooltip. */
+.heat-dot {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #0a1530;
+  pointer-events: auto;
+  animation: pin-drop 260ms ease-out;
+}
+
+.globe-credit {
+  position: absolute;
+  right: 8px;
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  font: 10px/1 var(--font-ui, system-ui), sans-serif;
+  color: rgb(231 237 246 / 0.45);
+  pointer-events: none;
+}

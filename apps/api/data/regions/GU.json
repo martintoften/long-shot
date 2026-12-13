@@ -1,0 +1,21 @@
+{"scale":10000,"country":"GU","units":[
+{"id":"0900f30c-6354-4238-a14a-7ec9d33ac4cf","level":"region","parent":null,"name":"Hagåtña Municipality","polygons":[[[1447311,134761,270,-125,95,164]]]},
+{"id":"2363c848-0a6b-49d0-94dd-dd51f6ea207c","level":"region","parent":null,"name":"Barrigada Municipality","polygons":[[[1448328,134846,18,151,-150,20,-399,-200,50,-206,448,-42]]]},
+{"id":"25cc7197-968b-47d7-8544-01e46bd2abae","level":"region","parent":null,"name":"Humåtak Municipality","polygons":[[[1446554,133066,-3,3,2,-3]],[[1446788,132839,140,-50,-204,505,-370,118,170,-132,68,-412]]]},
+{"id":"2c206a51-773b-403a-9469-d73790121dc1","level":"region","parent":null,"name":"Chalan Pago-Ordot Municipality","polygons":[[[1447480,134447,299,-245,149,63,-124,352,-400,-57]]]},
+{"id":"3b1f22bd-ed62-4584-8f0d-2660f0424fba","level":"region","parent":null,"name":"Yigo Municipality","polygons":[[[1448997,136214,-399,330,161,-788,-48,-896,547,353,312,764,-492,76]]]},
+{"id":"5115af45-4b09-4b6e-8027-73caa7c6ae34","level":"region","parent":null,"name":"Inalåhan Municipality","polygons":[[[1447260,132480,-12,-19,8,1]],[[1447319,132498,-2,9,-2,-8]],[[1447448,132684,6,5,-9,4]],[[1447703,133355,-828,-360,343,-526,480,492]]]},
+{"id":"7d543c34-dfa5-457b-99cc-0caefb731e74","level":"region","parent":null,"name":"Yona Municipality","polygons":[[[1447652,133681,184,540,-552,224,-200,-81,-88,-142,225,-541]]]},
+{"id":"8415887c-c7a0-4e51-85f8-bb6f8a4408a0","level":"region","parent":null,"name":"Malesso’ Municipality","polygons":[[[1446572,132426,-126,-65,-14,-22,66,17,96,51]],[[1446724,132398,61,10,-65,-7]],[[1446972,132449,5,1,0,1]],[[1447012,132448,-2,5,-1,-5]],[[1447055,132440,13,-3,3,3,-1,2,-7,-3]],[[1447081,132450,8,-16,-3,19]],[[1447057,132449,7,-9,3,1]],[[1447173,132489,-8,-10,-2,-12,16,10]],[[1446630,132857,145,-312,416,-34,-97,189]]]},
+{"id":"8864cc7f-54af-4544-a40a-86a12d31fcb1","level":"region","parent":null,"name":"Tamuning Municipality","polygons":[[[1447711,134934,-14,-10,18,4]],[[1447778,134817,434,226,-127,398,-83,-356,-298,-61,-28,-230]]]},
+{"id":"8953d974-4e98-45ca-91c4-9930f91a859e","level":"region","parent":null,"name":"Asan Municipality","polygons":[[[1447073,134597,40,-247,370,-2,-165,432,-247,-13]],[[1447055,134800,0,5,-3,-1]]]},
+{"id":"8d0d2adc-23e5-4945-9feb-2faddb98fea9","level":"region","parent":null,"name":"Hågat Municipality","polygons":[[[1446325,133411,7,8,-12,-1]],[[1446380,133589,-22,-13,0,-7,10,-3]],[[1446511,133775,-9,1,-2,-5]],[[1446511,133797,4,1,-2,2]],[[1446679,133972,-324,-559,369,-119,328,156]],[[1446555,133863,-11,12,-5,-1]],[[1446604,134016,-5,-2,3,-3]],[[1446603,134019,4,2,-5,1]],[[1446466,133798,14,14,-7,3]]]},
+{"id":"907f190c-7293-4d47-9bf2-b64b7a795f17","level":"region","parent":null,"name":"Talo’fo’fo’ Municipality","polygons":[[[1447705,133652,-639,-72,-342,-286,151,-299,827,369]]]},
+{"id":"b058ede9-32eb-4d17-a9d4-2cda702b97fa","level":"region","parent":null,"name":"Mangilao Municipality","polygons":[[[1448705,134859,3,138,-362,-18,-51,-410,-482,44,115,-348]]]},
+{"id":"cc6b3f8a-4b6a-4077-9979-384a2988f159","level":"region","parent":null,"name":"Piti Municipality","polygons":[[[1447106,134367,-39,350,-827,-167,428,-92,220,-349]]]},
+{"id":"cd0c0da1-f56a-4696-85fc-372574e2bfe3","level":"region","parent":null,"name":"Dededo Municipality","polygons":[[[1448083,135443,119,-458,506,12,51,759,-161,788]]]},
+{"id":"d0c92b54-ce6a-4e41-907d-92ea89544f77","level":"region","parent":null,"name":"Sinajana Municipality","polygons":[[[1447723,134600,-203,69,125,-149]]]},
+{"id":"d6976630-86b1-4fe7-a5f1-777a0d7474a2","level":"region","parent":null,"name":"Mongmong-Toto-Maite Municipality","polygons":[[[1447723,134603,135,41,-61,173,-207,-49]]]},
+{"id":"e3a55cc1-ee84-42e4-a21d-3644030f4351","level":"region","parent":null,"name":"Agana Heights Municipality","polygons":[[[1447383,134607,137,-36,-5,131,-181,57]]]},
+{"id":"e501b434-e2b1-401e-a083-379bb7ac0afd","level":"region","parent":null,"name":"Sånta Rita-Sumai Municipality","polygons":[[[1447213,133574,10,303,-211,306,-124,-74,-220,349,-428,89,455,-735,327,-288]],[[1446471,134148,-10,-14,22,1]]]}
+]}
