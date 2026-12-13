@@ -5,7 +5,9 @@ import { z } from "zod";
 import { CONTINENTS, CountryCodeSchema } from "@maptap/shared";
 import cities from "../data/cities.json" with { type: "json" };
 import countries from "../data/countries.json" with { type: "json" };
+import norwayPlaces from "../data/norway-places.json" with { type: "json" };
 import { createApp } from "./app.ts";
+import { parseNorwayPlaces } from "./domain/bonus.ts";
 import { parseConfig } from "./config.ts";
 import { cityUnits } from "./geo/city-units.ts";
 import { lookupCountry } from "./geo/country-lookup.ts";
@@ -28,6 +30,7 @@ const app = createApp({
   lookupCountry,
   regions: regionLookup,
   cityUnits,
+  norwayPlaces: parseNorwayPlaces(norwayPlaces),
   config,
 });
 

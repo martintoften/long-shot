@@ -67,7 +67,9 @@ const fact = (key: string, value: unknown) => {
   facts[key] = value;
   writeFileSync(join(OUT, PROD ? "facts-prod.json" : "facts.json"), JSON.stringify(facts, null, 1));
 };
-const shot = (page: Page, name: string, fullPage = false) => page.screenshot({ path: join(OUT, `${PROD ? "prod-" : ""}${name}.png`), fullPage });
+/** Evidence only: a screenshot that times out under load is recorded, not fatal. */
+const shot = (page: Page, name: string, fullPage = false) =>
+  page.screenshot({ path: join(OUT, `${PROD ? "prod-" : ""}${name}.png`), fullPage, timeout: 90_000 }).catch((e: Error) => fact(`screenshot failed ${name}`, e.message.slice(0, 120)));
 
 const TILE_HOST = "https://gibs.earthdata.nasa.gov/";
 /** The offline tile fixture of the builders' own tile spec, a 256 px magenta JPEG. Read from its file, not copied. */
@@ -429,6 +431,14 @@ for (const device of ["desktop", "phone"] as const) {
       await ptr.up();
     });
     await mustNotPlace("flick then press while coasting", async () => {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (attempt) await home();
+        const coast = await flickAndPress();
+        if (coast > 0.05) return;
+      }
+      throw new Error("three flicks never left the globe coasting at the press");
+    });
+    async function flickAndPress() {
       const c = await P();
       const s = { x: c.x - 100, y: c.y };
       await ptr.down(s);
@@ -438,14 +448,18 @@ for (const device of ["desktop", "phone"] as const) {
       }
       await ptr.up();
       await tick(40);
+      const moving = await getView(page);
+      await tick(16);
+      // Only press if the globe is still coasting, else a press here would be a legitimate hold.
+      if (angle(moving, await getView(page)) < 0.002) return 0;
       const atPress = await getView(page);
       await ptr.down((await toScreen(page, atPress))!);
       await tick(700);
       const afterPress = await getView(page);
       await ptr.up();
       outcome.coastDegreesDuringPress = +angle(atPress, afterPress).toFixed(3);
-      expect(angle(atPress, afterPress), "the globe was coasting during the press").toBeGreaterThan(0.05);
-    });
+      return angle(atPress, afterPress);
+    }
     await mustNotPlace("pan then hold still without lifting", async () => {
       const s = await P();
       await ptr.down(s);
@@ -568,6 +582,7 @@ test("3 scoring through the UI: exact, other county, other state, other country,
   await seamReady(page);
   const report: unknown[] = [];
   let running = 0;
+  let lastGame: Game | null = null;
   for (const [i, key] of order.entries()) {
     const sc = scenarios[key]!;
     await expect(page.locator(".hud .city")).toHaveText(sc.city.name);
@@ -575,6 +590,7 @@ test("3 scoring through the UI: exact, other county, other state, other country,
     const pin = await holdOn(page, sc.pin, key === "sea" ? 0.2 : 0.08, false, key === "exact" ? 1.5 : 1);
     const { result, game: g } = await lockAndRead(page);
     running += result.score;
+    lastGame = g;
     expect(g.score).toBe(running);
     const row = await checkResultSheet(page, key, result, sc.city.id);
     await expect(page.locator(".running-score")).toHaveText(int(running));
@@ -587,13 +603,15 @@ test("3 scoring through the UI: exact, other county, other state, other country,
   await expect(summary.locator(".summary-number")).toHaveText(int(running));
   const rows = summary.locator(".summary-rows .row");
   await expect(rows).toHaveCount(5);
-  const final = await ok<{ status: string; game: Game }>(API1, "GET", `/groups/${gid}/today`, token);
+  const final = { game: lastGame! };
+  expect(final.game.status).toBe("finished");
   for (let i = 0; i < 5; i++) {
     const r = final.game.completed[i]!;
     for (const [tier, pts] of [["country", r.countryBonus], ["state", r.stateBonus], ["county", r.countyBonus]] as const)
       await expect(rows.nth(i).locator(`.bonus-mark[data-tier="${tier}"]`)).toHaveText(pts ? `+${pts}` : "");
     await expect(rows.nth(i).locator(".row-num.strong")).toContainText(int(r.score));
   }
+  await page.waitForTimeout(1500); // the sheet slides up
   await shot(page, "3-summary");
   fact("3.scenarios", report);
 
@@ -700,6 +718,7 @@ test("5 one game per day (stack 2, default limit): played state, countdown to Os
     await expect(sheet).toBeVisible();
     await expect(page.getByRole("button", { name: /Play today/ })).toHaveCount(0);
     fact(`5.played.${tz}`, { left: await sheet.locator(".next-game-left").textContent(), when });
+    await page.waitForTimeout(1500);
     await shot(page, `5-played-${tz.replace("/", "-")}`);
     await ctx.close();
   }
@@ -707,7 +726,11 @@ test("5 one game per day (stack 2, default limit): played state, countdown to Os
 
 // =================================================================================================================
 async function fillEnter(page: Page, mode: "Create a group" | "Join a group", v: { group: string; password: string; name: string }) {
-  await page.getByRole("button", { name: mode, exact: true }).first().click();
+  // Under load the first click can land before React has hydrated the welcome sheet, so retry until the form opens.
+  await expect(async () => {
+    if (!(await page.getByLabel("Group name").isVisible())) await page.getByRole("button", { name: mode, exact: true }).first().click({ timeout: 5000 });
+    await expect(page.getByLabel("Group name")).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: 60_000 });
   await page.getByLabel("Group name").fill(v.group);
   await page.getByLabel("Group password").fill(v.password);
   await page.getByLabel("Your name in this group").fill(v.name);
@@ -776,7 +799,7 @@ test("6 groups through the UI: create, wrong then right password, two groups, na
   const renamed = `Fjord renamed ${RUN}`;
   await A.getByLabel("Group name", { exact: true }).fill(renamed);
   await A.getByRole("button", { name: "Rename group" }).click();
-  await expect(A.getByText("Renamed")).toBeVisible();
+  await expect(A.getByRole("status").filter({ hasText: /^Renamed$/ })).toBeVisible();
   await A.getByLabel("New group password").fill("fjord-new");
   await A.getByRole("button", { name: "Change password" }).click();
   await expect(A.getByText("Password changed. Tell your group the new one.")).toBeVisible();
@@ -790,17 +813,17 @@ test("6 groups through the UI: create, wrong then right password, two groups, na
   await E.locator("form").getByRole("button", { name: "Join the group" }).click();
   await expect(E.getByRole("button", { name: "Play today's five cities" })).toBeVisible();
 
-  // Member sees no admin controls and gets 403 on PATCH.
+  // Member sees no admin controls and gets 403 on PATCH. B's open page still shows the old name (no refresh
+  // without a reload), so record that, then reload.
+  fact("6.memberSeesOldNameBeforeReload", await B.locator(".group-rows .row-name").allTextContents());
+  await B.reload();
+  await gotoYou(B);
   await B.locator(".group-rows .row-button", { hasText: renamed }).click();
   await expect(B.locator("#you-title")).toHaveText(renamed);
   await expect(B.getByText("Group settings")).toHaveCount(0);
   await expect(B.getByRole("button", { name: "Rename group" })).toHaveCount(0);
   const patch = await call(API1, "PATCH", `/groups/${g1Id}`, bToken, { name: "Hijacked" });
   expect(patch.status).toBe(403);
-  // B's open session learns the new name on reload.
-  await B.reload();
-  await gotoYou(B);
-  await expect(B.locator(".group-rows .row-name").first()).toHaveText(renamed);
 
   // GROUP_CREATION_PASSWORD on stack 2.
   const F = await (await context(browser, "desktop")).newPage();
@@ -840,9 +863,10 @@ test("7 device link: desktop to phone, fragment cleared, resume same round, doub
 
   await gotoYou(A);
   await A.getByRole("button", { name: "Copy link" }).click();
-  let link: string;
-  if (await A.getByRole("button", { name: "Copied" }).isVisible()) link = await A.evaluate(() => navigator.clipboard.readText());
-  else link = await A.getByLabel("Device link").inputValue();
+  await expect(A.getByRole("button", { name: "Copied" }).or(A.getByLabel("Device link"))).toBeVisible();
+  const link = (await A.getByRole("button", { name: "Copied" }).isVisible())
+    ? await A.evaluate(() => navigator.clipboard.readText())
+    : await A.getByLabel("Device link").inputValue();
   expect(link).toBe(`${WEB1}/#/join/${token}`);
 
   const phone = await context(browser, "phone");
@@ -1053,7 +1077,11 @@ test("9 persistence: the api restarts on the same sqlite file and everything sur
   const after = await snap();
   expect(after).toEqual(before);
   // Taken cities survive: the next game's cities are none of the six already assigned.
+  // The game in progress resumes at round 2 after the restart (POST is idempotent); finish it, then start a new one.
+  const resumed = await playApi(API1, a.token, gid);
+  expect(resumed.game.id).toBe(inProgress.id);
   const next = await playApi(API1, a.token, gid);
+  expect(next.game.id).not.toBe(inProgress.id);
   const ids = new Set([...done.cityIds, ...roundCities(inProgress.id)]);
   expect(next.cityIds.some((id) => ids.has(id))).toBe(false);
   // The UI on the same token lands in the same group.
@@ -1114,7 +1142,8 @@ test("12 layout at five viewports: every screen, clipped text and offscreen cont
   await joinGroup(API1, `Layout long group name ${RUN}`, "Second Player");
   // A finished game with a long city name, then one in progress on a long name.
   const g = await ok<Game>(API1, "POST", `/groups/${gid}/games`, token);
-  const long = [...cities].filter((c) => !roundCities(g.id).includes(c.id)).sort((a, b) => b.name.length - a.name.length).slice(0, 10);
+  const assigned = new Set(roundCities(g.id));
+  const long = [...cities].filter((c) => !assigned.has(c.id)).sort((a, b) => b.name.length - a.name.length).slice(0, 10);
   setRoundCities(g.id, long.slice(0, 5).map((c) => c.id));
   await playApi(API1, token, gid);
   const g2 = await ok<Game>(API1, "POST", `/groups/${gid}/games`, token);

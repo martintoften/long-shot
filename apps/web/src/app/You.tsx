@@ -53,7 +53,7 @@ export function You({ session }: { session: SignedIn }) {
       <SignOut />
 
       <footer className="credits">
-        <p>City data © GeoNames (geonames.org), CC BY 4.0, modified. Country borders from Natural Earth (public domain).</p>
+        <p>City and place data, including the bonus round's places in Norway, © GeoNames (geonames.org), CC BY 4.0, modified. Country and state borders from Natural Earth (public domain).</p>
         <p>
           Globe imagery: Blue Marble Next Generation imagery by Reto Stöckli, NASA Earth Observatory. We acknowledge the use of imagery provided by
           services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).

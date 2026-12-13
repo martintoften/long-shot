@@ -1,15 +1,21 @@
 import type { z } from "zod";
 import {
   ApiErrorSchema,
+  BonusGuessResponseSchema,
+  BonusPeerScoresResponseSchema,
+  BonusRoundSchema,
+  BonusTodayResponseSchema,
   EnterGroupResponseSchema,
   GameSchema,
   GroupSchema,
   GuessResponseSchema,
   LeaderboardResponseSchema,
   MeResponseSchema,
+  PeerScoresResponseSchema,
   StatsResponseSchema,
   TodayResponseSchema,
   type ApiErrorCode,
+  type BonusGuessRequest,
   type CreateGroupRequest,
   type GuessRequest,
   type JoinGroupRequest,
@@ -83,6 +89,18 @@ export function createApiClient({ getToken, onUnauthorized, fetch: fetchImpl = f
     leaderboard: (groupId: string, query: LeaderboardQuery) =>
       call(LeaderboardResponseSchema, "GET", `${group(groupId)}/leaderboard?${new URLSearchParams(query)}`),
     myStats: (groupId: string) => call(StatsResponseSchema, "GET", `${group(groupId)}/stats/me`),
+    /** What the others in the group scored on each city of this game that the player has already guessed. */
+    peers: (groupId: string, gameId: string) =>
+      call(PeerScoresResponseSchema, "GET", `${group(groupId)}/games/${encodeURIComponent(gameId)}/peers`),
+    /** Today's bonus round: locked (regular game not finished), available, in progress, or played with when the next opens. */
+    bonusToday: (groupId: string) => call(BonusTodayResponseSchema, "GET", `${group(groupId)}/bonus`),
+    /** Starts today's bonus round or answers with the one in progress. 409 bonus_locked or already_played_today. */
+    startBonus: (groupId: string) => call(BonusRoundSchema, "POST", `${group(groupId)}/bonus`),
+    bonusGuess: (groupId: string, roundId: string, req: BonusGuessRequest) =>
+      call(BonusGuessResponseSchema, "POST", `${group(groupId)}/bonus/${encodeURIComponent(roundId)}/guesses`, req),
+    /** The others' scores on the bonus place, empty until the player has guessed it. */
+    bonusPeers: (groupId: string, roundId: string) =>
+      call(BonusPeerScoresResponseSchema, "GET", `${group(groupId)}/bonus/${encodeURIComponent(roundId)}/peers`),
   };
 }
 

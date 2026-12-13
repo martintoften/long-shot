@@ -1,7 +1,7 @@
 import { CONTINENTS, type CountryCode } from "@maptap/shared";
 import { describe, expect, it } from "vitest";
 import { CITIES, COUNTRIES } from "../testing/fixtures.ts";
-import { drawGameCities, pickGameCities, seededRng, type RoundHistoryEntry } from "./picker.ts";
+import { drawGameCities, lapFor, pickGameCities, seededRng, type RoundHistoryEntry } from "./picker.ts";
 import type { City, Country } from "./types.ts";
 import { buildWorld, type World } from "./world.ts";
 
@@ -167,5 +167,26 @@ describe("pickGameCities", () => {
     // sqrt weights 1000 : 100, so about 91% big.
     expect(big / 2000).toBeGreaterThan(0.87);
     expect(big / 2000).toBeLessThan(0.95);
+  });
+});
+
+describe("lapFor", () => {
+  const history: RoundHistoryEntry[] = [
+    { cityId: 1, lap: 0 },
+    { cityId: 2, lap: 0 },
+    { cityId: 2, lap: 1 },
+    { cityId: 3, lap: 1 },
+  ];
+
+  it("starts at lap 0", () => {
+    expect(lapFor([], [1, 2])).toBe(0);
+  });
+
+  it("stays in the current lap when none of the cities is taken in it, whatever earlier laps had", () => {
+    expect(lapFor(history, [1, 4])).toBe(1);
+  });
+
+  it("moves to the next lap when any city is taken in the current one", () => {
+    expect(lapFor(history, [4, 3])).toBe(2);
   });
 });

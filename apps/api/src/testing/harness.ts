@@ -13,7 +13,9 @@ import { parseConfig } from "../config.ts";
 import { seededRng } from "../domain/picker.ts";
 import type { City, CountryLookup } from "../domain/types.ts";
 import { openSqliteStore } from "../sqlite-store.ts";
+import type { NorwayPlace } from "../domain/bonus.ts";
 import { CITIES, COUNTRIES, cityByPrompt, fakeCityUnits, fakeLookup, fakeRegions } from "./fixtures.ts";
+import { NORWAY_PLACES } from "./norway-fixtures.ts";
 
 export const T0 = new Date("2026-12-01T12:00:00.000Z");
 export const DAY_MS = 24 * 60 * 60 * 1000;
@@ -34,7 +36,14 @@ export const MANY_GAMES = { GAMES_PER_DAY: "1000" };
  * (one game per day, Europe/Oslo) unless it sets GAMES_PER_DAY or GAME_TIMEZONE.
  */
 export function harness(
-  opts: { groupCreationPassword?: string; lookup?: CountryLookup; databasePath?: string; env?: Record<string, string> } = {},
+  opts: {
+    groupCreationPassword?: string;
+    lookup?: CountryLookup;
+    databasePath?: string;
+    env?: Record<string, string>;
+    seed?: number;
+    norwayPlaces?: readonly NorwayPlace[];
+  } = {},
 ) {
   const store = openSqliteStore(opts.databasePath ?? ":memory:");
   let clock = T0;
@@ -46,8 +55,9 @@ export function harness(
     lookupCountry: opts.lookup ?? fakeLookup,
     regions: fakeRegions,
     cityUnits: fakeCityUnits,
+    norwayPlaces: opts.norwayPlaces ?? NORWAY_PLACES,
     config,
-    rng: seededRng(42),
+    rng: seededRng(opts.seed ?? 42),
     now: () => clock,
   });
 

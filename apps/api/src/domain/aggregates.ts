@@ -24,11 +24,27 @@ const SORT_KEY: Record<LeaderboardQuery["sort"], (e: Omit<LeaderboardEntry, "ran
   total: (e) => e.totalScore,
 };
 
-/** Highest first. Equal keys share a rank (1, 1, 3) and are ordered by total, then name. */
-export function rankLeaderboard(rows: readonly LeaderboardRow[], sort: LeaderboardQuery["sort"]): LeaderboardEntry[] {
+/** A membership's bonus round points, shown beside its game scores. */
+export interface BonusRow {
+  memberId: string;
+  rounds: number;
+  total: number;
+}
+
+/**
+ * Highest first. Equal keys share a rank (1, 1, 3) and are ordered by total, then name. Ranked by game scores only:
+ * bonus points ride along in their own fields and never move a rank.
+ */
+export function rankLeaderboard(rows: readonly LeaderboardRow[], sort: LeaderboardQuery["sort"], bonus: readonly BonusRow[] = []): LeaderboardEntry[] {
   const key = SORT_KEY[sort];
+  const bonusOf = new Map(bonus.map((b) => [b.memberId, b]));
   const sorted = rows
-    .map((r) => ({ ...r, avgGame: Math.round(r.totalScore / r.games) }))
+    .map((r) => ({
+      ...r,
+      avgGame: Math.round(r.totalScore / r.games),
+      bonusRounds: bonusOf.get(r.memberId)?.rounds ?? 0,
+      bonusTotal: bonusOf.get(r.memberId)?.total ?? 0,
+    }))
     .sort((a, b) => key(b) - key(a) || b.totalScore - a.totalScore || a.displayName.localeCompare(b.displayName));
   return sorted.map((entry, i) => {
     const firstEqual = sorted.findIndex((e) => key(e) === key(entry));

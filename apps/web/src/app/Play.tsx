@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { MAX_GAME_SCORE, MAX_ROUND_SCORE, SCORING, type Game, type Membership, type RoundResult } from "@maptap/shared";
+import { MAX_GAME_SCORE, MAX_ROUND_SCORE, SCORING, type Game, type Membership, type PeerScore, type RoundResult } from "@maptap/shared";
 import { ApiRequestError } from "../api/client.ts";
 import { heatColor, isCloseRound } from "../theme/heat.ts";
 import { useGlobe } from "./AppShell.tsx";
+import { BonusCall, BonusPlay } from "./BonusRound.tsx";
 import { BONUS_MAX, BONUS_TIERS, bonusLabel, earnedText, legendText, pinPlace, placeSentence, roundBreakdown, type BonusPart } from "./bonus-tiers.ts";
 import { countdown, recheckDelayMs } from "./countdown.ts";
 import { capitalize, CITIES_PER_GAME, formatInt, formatKm, ordinal } from "./format.ts";
+import { peerHeadline, peerLabel, scoresFor } from "./peer-scores.ts";
 import { initialPlayState, playReducer, type Finished } from "./play-state.ts";
 import { navigate } from "./router.ts";
 import { api, errorMessage, useAsync } from "./store.ts";
@@ -20,7 +22,7 @@ const TIER_WORDS = BONUS_TIERS.map((t) => t.label.toLowerCase());
 const RULES_LINE =
   `${capitalize(CITIES_PER_GAME)} cities, one game a day. Up to ${formatInt(MAX_ROUND_SCORE)} points a city: ` +
   `${formatInt(SCORING.distanceMax)} for distance, ${formatInt(BONUS_MAX)} for ${TIER_WORDS.slice(0, -1).join(", ")} and ${TIER_WORDS.at(-1)!}. ` +
-  `${formatInt(MAX_GAME_SCORE)} a game.`;
+  `${formatInt(MAX_GAME_SCORE)} a game. Then a bonus round: one place in Norway.`;
 const START_LABEL = `Play today's ${CITIES_PER_GAME} cities`;
 
 export function Play({ membership, active, notice }: { membership: Membership; active: boolean; notice: ReactNode }) {
@@ -28,6 +30,10 @@ export function Play({ membership, active, notice }: { membership: Membership; a
   const [state, dispatch] = useReducer(playReducer, initialPlayState);
   const { screen, conflict } = state;
   const { globe, setSelect } = useGlobe();
+  // The bonus round takes over the screen from today's finished game, and hands it back when done.
+  const [bonusOpen, setBonusOpen] = useState(false);
+  const openBonus = useCallback(() => setBonusOpen(true), []);
+  const closeBonus = useCallback(() => setBonusOpen(false), []);
 
   // Play is keyed by group in AppShell, so a group switch mounts a fresh Play that asks about its own today.
   const mounted = useRef(true);
@@ -77,16 +83,16 @@ export function Play({ membership, active, notice }: { membership: Membership; a
 
   // The globe shows what this screen needs whenever Play is the visible tab.
   useEffect(() => {
-    if (!active || !globe) return;
+    if (!active || !globe || bonusOpen) return;
     if (screen.kind === "result") {
       globe.showResult({ truth: screen.result.truth, guess: screen.result.guess });
     } else {
       globe.showResult(null);
       globe.setPin(screen.kind === "guessing" ? screen.pin : null);
     }
-  }, [active, screen, globe]);
+  }, [active, screen, globe, bonusOpen]);
 
-  const canHold = active && screen.kind === "guessing" && !screen.locking;
+  const canHold = active && !bonusOpen && screen.kind === "guessing" && !screen.locking;
   useEffect(() => {
     if (!canHold) return;
     setSelect((pin) => dispatch({ type: "pin", pin }));
@@ -134,6 +140,15 @@ export function Play({ membership, active, notice }: { membership: Membership; a
 
   const game = screen.kind === "guessing" || screen.kind === "result" || screen.kind === "summary" || screen.kind === "played" ? screen.game : null;
   const prompt = screen.kind === "guessing" ? screen.game.current : screen.kind === "result" ? screen.result : null;
+
+  if (bonusOpen) {
+    return (
+      <div className="play" hidden={!active} data-play="bonus">
+        <BonusPlay membership={membership} active={active} onClose={closeBonus} />
+        {notice}
+      </div>
+    );
+  }
 
   return (
     <div className="play" hidden={!active} data-play={screen.kind}>
@@ -204,7 +219,14 @@ export function Play({ membership, active, notice }: { membership: Membership; a
       </div>
 
       {screen.kind === "result" && (
-        <ResultSheet key={screen.result.index} result={screen.result} last={screen.game.status === "finished"} onNext={next} />
+        <ResultSheet
+          key={screen.result.index}
+          result={screen.result}
+          gameId={screen.game.id}
+          membership={membership}
+          last={screen.game.status === "finished"}
+          onNext={next}
+        />
       )}
       {(screen.kind === "summary" || screen.kind === "played") && (
         <DaySheet
@@ -214,6 +236,7 @@ export function Play({ membership, active, notice }: { membership: Membership; a
           membership={membership}
           justFinished={screen.kind === "summary"}
           note={conflict ? CONFLICT_LINE : null}
+          onBonus={openBonus}
         />
       )}
     </div>
@@ -242,7 +265,19 @@ export function resultSentence(r: RoundResult): string {
   return `${r.city} is ${formatKm(r.distanceKm)} from your pin. ${placeSentence(r, "It")}`;
 }
 
-function ResultSheet({ result, last, onNext }: { result: RoundResult; last: boolean; onNext: () => void }) {
+function ResultSheet({
+  result,
+  gameId,
+  membership,
+  last,
+  onNext,
+}: {
+  result: RoundResult;
+  gameId: string;
+  membership: Membership;
+  last: boolean;
+  onNext: () => void;
+}) {
   // The arc draws first, then the distance counts up. Reduced motion shows the final numbers at once.
   const km = useCountUp(result.distanceKm, 700, 900);
   const progress = result.distanceKm > 0 ? km / result.distanceKm : 1;
@@ -258,6 +293,7 @@ function ResultSheet({ result, last, onNext }: { result: RoundResult; last: bool
       <ScoreBar result={result} progress={progress} />
       <p className="bar-legend">{legendText(result)}</p>
       <PlaceList bonuses={roundBreakdown(result).bonuses} />
+      <RoundPeers result={result} gameId={gameId} membership={membership} />
       <p className="result-sentence">{resultSentence(result)}</p>
       <div className="sheet-actions">
         <button ref={button} className="button primary wide" onClick={onNext}>
@@ -290,6 +326,44 @@ function ScoreBar({ result, progress }: { result: RoundResult; progress: number 
         );
       })}
     </div>
+  );
+}
+
+/**
+ * What the others in the group scored on this city. Asked once the result shows: the server answers only for cities
+ * this player has guessed. Says nothing while loading or when the request fails, the result itself matters more.
+ */
+function RoundPeers({ result, gameId, membership }: { result: RoundResult; gameId: string; membership: Membership }) {
+  const peers = useAsync(() => api.peers(membership.group.id, gameId), [membership.group.id, gameId, result.index]);
+  const scores = scoresFor(peers.data, result.index);
+  if (!scores) return null;
+  return (
+    <section className="peers" aria-label={`Your group on ${result.city}`}>
+      <p className="peers-headline">{peerHeadline(result.city, membership.group.name, result.score, scores)}</p>
+      {scores.length > 0 && <PeerList scores={scores} />}
+    </section>
+  );
+}
+
+/** Others' scores on one city, best first, as one wrapping line of names and points. */
+function PeerList({ scores }: { scores: readonly PeerScore[] }) {
+  return (
+    <ol className="peer-list">
+      {scores.map((s) => {
+        const label = peerLabel(s);
+        return (
+          <li key={s.memberId} className="peer" title={label}>
+            <span className="peer-name" aria-hidden>
+              {s.displayName}
+            </span>
+            <span className="peer-score" data-close={isCloseRound(s) ? "" : undefined} aria-hidden>
+              {formatInt(s.score)}
+            </span>
+            <span className="sr-only">{label}</span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -336,14 +410,22 @@ function DaySheet({
   membership,
   justFinished,
   note,
+  onBonus,
 }: {
   game: Finished;
   nextAt: string | null;
   membership: Membership;
   justFinished: boolean;
   note: string | null;
+  onBonus: () => void;
 }) {
   const board = useAsync(() => api.leaderboard(membership.group.id, { period: "all", sort: "best" }), [membership.group.id]);
+  const peers = useAsync(() => api.peers(membership.group.id, game.id), [membership.group.id, game.id]);
+  // Asked again whenever the game changes, so a summary that turns into today's game learns the bonus has opened.
+  const bonus = useAsync(() => api.bonusToday(membership.group.id), [membership.group.id, game.id]);
+  // While the bonus round can be played it is the one primary action here.
+  const bonusFirst = bonus.data?.status === "available" || bonus.data?.status === "in_progress";
+  const nobodyElse = peers.data !== null && peers.data.rounds.every((r) => r.scores.length === 0);
   const mine = board.data?.entries.find((e) => e.memberId === membership.id);
   const primary = useRef<HTMLButtonElement>(null);
   // Focus follows the player only when the button they pressed went away: after the fifth round or a conflict.
@@ -369,9 +451,11 @@ function DaySheet({
         </p>
       )}
       {nextAt && <NextGame nextAt={nextAt} />}
+      {nobodyElse && <p className="peers-headline summary-peers-empty">Nobody else in {membership.group.name} has played these cities yet.</p>}
+      <BonusCall today={bonus.data} />
       <ol className="rows summary-rows">
         {game.completed.map((r) => (
-          <li key={r.index} className="row">
+          <li key={r.index} className="row summary-row">
             <span className="row-rank">{r.index + 1}</span>
             <span className="row-main">
               <span className="row-name">{r.city}</span>
@@ -386,18 +470,38 @@ function DaySheet({
               {formatInt(r.score)}
               <span className="sr-only"> points</span>
             </span>
+            <RowPeers scores={scoresFor(peers.data, r.index)} />
           </li>
         ))}
       </ol>
+      {/* While the bonus round can be played, it is the one primary action, pinned where the board button was. Stats stay one tab away. */}
       <div className="actions sheet-actions">
-        <button ref={primary} className="button primary" onClick={() => navigate("board")}>
+        {bonusFirst && (
+          <button className="button primary" onClick={onBonus}>
+            {bonus.data?.status === "in_progress" ? "Finish bonus round" : "Play bonus round"}
+          </button>
+        )}
+        <button ref={bonusFirst ? undefined : primary} className={`button ${bonusFirst ? "secondary" : "primary"}`} onClick={() => navigate("board")}>
           See the board
         </button>
-        <button className="button secondary" onClick={() => navigate("stats")}>
-          See your stats
-        </button>
+        {!bonusFirst && (
+          <button className="button secondary" onClick={() => navigate("stats")}>
+            See your stats
+          </button>
+        )}
       </div>
     </section>
+  );
+}
+
+/** Under a summary row: the others' scores on that city. Nothing when nobody else has played it. */
+function RowPeers({ scores }: { scores: readonly PeerScore[] | null }) {
+  if (!scores || scores.length === 0) return null;
+  return (
+    <div className="row-peers">
+      <span className="sr-only">Others in your group: </span>
+      <PeerList scores={scores} />
+    </div>
   );
 }
 

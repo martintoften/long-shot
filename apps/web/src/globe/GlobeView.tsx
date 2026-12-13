@@ -3,6 +3,7 @@ import Globe, { type GlobeInstance } from "globe.gl";
 import * as THREE from "three";
 import type { LatLng } from "@maptap/shared";
 import { COLORS, heatColor } from "../theme/heat.ts";
+import { globeBorders, type BorderStats } from "./borders.ts";
 import { detailTiles, type TileStats } from "./detailTiles.ts";
 import { useHoldToSelect } from "./useHoldToSelect.ts";
 import "./globe.css";
@@ -51,6 +52,8 @@ export interface MapTapTestSeam {
   setView(v: LatLng & { altitude: number }): void;
   /** What the detail tile layer wants, holds and has fetched. */
   tiles(): TileStats;
+  /** Which border levels are loaded and how strongly each is drawn at the current zoom. */
+  borders(): BorderStats;
   ready: boolean;
 }
 
@@ -114,7 +117,8 @@ export function GlobeView({ ref, selectionEnabled, holdMs = 450, onSelect, spin 
     const root = rootRef.current!;
     const globe = new Globe(mount, {
       animateIn: false,
-      rendererConfig: { antialias: true, powerPreference: "high-performance" },
+      // The stencil lets each border line paint a pixel once, so see-through lines have no beads at their joints.
+      rendererConfig: { antialias: true, powerPreference: "high-performance", stencil: true },
     });
     globeRef.current = globe;
 
@@ -175,9 +179,14 @@ export function GlobeView({ ref, selectionEnabled, holdMs = 450, onSelect, spin 
     });
     globe.scene().add(tiles.object);
 
+    const borders = globeBorders({ radius: globe.getGlobeRadius() });
+    globe.scene().add(borders.object);
+    const placeBorders = () => borders.update(camera.position, root.clientWidth, root.clientHeight);
+
     const controls = globe.controls();
     controls.addEventListener("change", placeLight);
     controls.addEventListener("change", tiles.cameraMoved);
+    controls.addEventListener("change", placeBorders);
     controls.dampingFactor = 0.08;
     controls.minDistance = globe.getGlobeRadius() * (1 + MIN_ALTITUDE);
 
@@ -195,6 +204,7 @@ export function GlobeView({ ref, selectionEnabled, holdMs = 450, onSelect, spin 
         placeLight();
       }
       tiles.cameraMoved();
+      placeBorders();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(root);
@@ -208,6 +218,7 @@ export function GlobeView({ ref, selectionEnabled, holdMs = 450, onSelect, spin 
           view: () => globe.pointOfView(),
           setView: (v) => globe.pointOfView(v),
           tiles: () => tiles.stats(),
+          borders: () => borders.stats(),
           latLngToScreen: (lat, lng) => {
             const p = globe.getCoords(lat, lng, 0);
             const cam = globe.camera().position;
@@ -242,8 +253,9 @@ export function GlobeView({ ref, selectionEnabled, holdMs = 450, onSelect, spin 
       sharpen.current = () => {};
       observer.disconnect();
       if (seam && window.__maptap === seam) delete window.__maptap;
-      globe.scene().remove(stars, tiles.object);
+      globe.scene().remove(stars, tiles.object, borders.object);
       tiles.dispose();
+      borders.dispose();
       stars.geometry.dispose();
       (stars.material as THREE.Material).dispose();
       globe._destructor();

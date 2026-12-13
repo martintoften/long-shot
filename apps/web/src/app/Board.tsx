@@ -69,6 +69,11 @@ export function Board({ membership }: { membership: Membership }) {
                 {others.map((s) => `${formatInt(SORTS[s].value(e))} ${SORTS[s].short}`).join(", ")}, {e.games}{" "}
                 {e.games === 1 ? "game" : "games"}
               </span>
+              {e.bonusRounds > 0 && (
+                <span className="row-sub row-bonus">
+                  Bonus {formatInt(e.bonusTotal)} in {e.bonusRounds} {e.bonusRounds === 1 ? "round" : "rounds"}
+                </span>
+              )}
             </span>
             <span className="row-value">{formatInt(sort.value(e))}</span>
           </li>

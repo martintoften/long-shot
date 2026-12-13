@@ -87,17 +87,27 @@ function pickOne(
 
 export interface RoundHistoryEntry {
   cityId: number;
-  /** Laps restart the taken set once a membership has exhausted the pool. */
+  /** Laps restart the taken set once the pool is exhausted. */
   lap: number;
 }
 
+function currentLap(history: readonly RoundHistoryEntry[]) {
+  const lap = history.reduce((max, h) => Math.max(max, h.lap), 0);
+  return { lap, takenCityIds: new Set(history.filter((h) => h.lap === lap).map((h) => h.cityId)) };
+}
+
+/** The lap `cityIds` belong to after `history`: the current one, or the next when any of them is taken in it. */
+export function lapFor(history: readonly RoundHistoryEntry[], cityIds: readonly number[]): number {
+  const { lap, takenCityIds } = currentLap(history);
+  return cityIds.some((id) => takenCityIds.has(id)) ? lap + 1 : lap;
+}
+
 /**
- * The picker plus the "taken" bookkeeping. Taken is the set of cities in the current lap.
- * A game that had to reuse a taken city starts the next lap, so `(membership, lap, city)` stays unique.
+ * The picker plus the "taken" bookkeeping, over a group's dealt cities. Taken is the set of cities in the current lap.
+ * A deal that had to reuse a taken city starts the next lap, so `(group, lap, city)` stays unique.
  */
 export function drawGameCities(world: World, history: readonly RoundHistoryEntry[], rng: Rng, n: number) {
-  const lap = history.reduce((max, h) => Math.max(max, h.lap), 0);
-  const takenCityIds = new Set(history.filter((h) => h.lap === lap).map((h) => h.cityId));
+  const { takenCityIds } = currentLap(history);
   const countrySeenCounts = countBy(history, (h) => world.cityById.get(h.cityId)?.country);
   const cities = pickGameCities({
     cities: world.cities,
@@ -107,7 +117,7 @@ export function drawGameCities(world: World, history: readonly RoundHistoryEntry
     rng,
     n,
   });
-  return { lap: cities.some((c) => takenCityIds.has(c.id)) ? lap + 1 : lap, cities };
+  return { lap: lapFor(history, cities.map((c) => c.id)), cities };
 }
 
 function weightedChoice<T>(items: readonly T[], weight: (item: T) => number, rng: Rng): T | undefined {

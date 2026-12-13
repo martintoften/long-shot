@@ -30,6 +30,8 @@ const api = (port: number, db: string, env: Record<string, string>) => ({
   url: `http://localhost:${port}/api/health`,
   reuseExistingServer: false,
   timeout: 60_000,
+  stdout: "pipe" as const,
+  stderr: "pipe" as const,
 });
 const web = (port: number, apiPort: number) => ({
   command: prod ? `npx vite preview --port ${port} --strictPort` : "npx vite",
@@ -53,6 +55,7 @@ export default defineConfig({
   outputDir: join(root, "test-results/requirements"),
   use: {
     baseURL: "http://localhost:5301",
+    actionTimeout: 30_000,
     trace: "retain-on-failure",
     launchOptions: { args: webGl },
   },

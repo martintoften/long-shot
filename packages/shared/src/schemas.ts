@@ -39,6 +39,7 @@ export const ERROR_CODES = [
   "not_found",
   "stale_round",
   "already_played_today", // POST games after the daily limit is used
+  "bonus_locked", // POST bonus before the member has finished a regular game today
   "internal",
   "game_finished",
 ] as const;
@@ -196,6 +197,116 @@ export type GuessRequest = z.infer<typeof GuessRequestSchema>;
 export const GuessResponseSchema = z.object({ result: RoundResultSchema, game: GameSchema });
 export type GuessResponse = z.infer<typeof GuessResponseSchema>;
 
+// ---- the group's scores per city ------------------------------------------
+
+/** What another member of the group scored on one city. No pin coordinates. */
+export const PeerScoreSchema = z.object({
+  memberId: z.string(),
+  displayName: z.string(),
+  distanceKm: z.number().nonnegative(),
+  distanceScore: z.number().int().nonnegative(),
+  countryBonus: z.number().int().nonnegative(),
+  stateBonus: z.number().int().nonnegative(),
+  countyBonus: z.number().int().nonnegative(),
+  score: z.number().int().nonnegative(),
+});
+export type PeerScore = z.infer<typeof PeerScoreSchema>;
+
+/**
+ * GET /api/groups/:groupId/games/:gameId/peers. For each round of the caller's game that the caller has already
+ * guessed, what the other members of the group scored on the same city on the same game day, best first.
+ * A round the caller has not guessed is absent, so nobody learns how close others got before placing their own pin.
+ * A member who met the city twice that day counts with their first guess.
+ */
+export const PeerScoresResponseSchema = z.object({
+  gameId: z.string(),
+  rounds: z.array(
+    z.object({
+      index: z.number().int().nonnegative(),
+      city: z.string(),
+      scores: z.array(PeerScoreSchema),
+    }),
+  ),
+});
+export type PeerScoresResponse = z.infer<typeof PeerScoresResponseSchema>;
+
+// ---- the daily bonus round: one place in Norway ------------------------------
+//
+// Unlocked by finishing a regular game started today. BONUS_ROUNDS_PER_DAY rounds a day, shared per group like the
+// regular cities. Scored 0 to MAX_BONUS_SCORE on its own (bonus-scoring.ts); it never changes a game's score.
+
+/** A bonus round being played: the place's name only, never coordinates or its county. */
+export const BonusRoundSchema = z.object({
+  id: z.string(),
+  /** Which of the day's bonus rounds, from 0. */
+  index: z.number().int().nonnegative(),
+  place: z.string(),
+  /** For a landmark the kind of place ("mountain", "cape"), null for towns and villages. */
+  kind: z.string().nullable(),
+});
+export type BonusRound = z.infer<typeof BonusRoundSchema>;
+
+/** Where the place is and where the pin was: county (fylke) and municipality (kommune). The pin's are looked up in its own country. */
+export const BonusAreasSchema = z.object({
+  county: z.object({ truth: AreaSchema, guess: AreaSchema.nullable() }),
+  municipality: z.object({ truth: AreaSchema, guess: AreaSchema.nullable() }),
+});
+export type BonusAreas = z.infer<typeof BonusAreasSchema>;
+
+export const BonusResultSchema = BonusRoundSchema.extend({
+  truth: LatLngSchema,
+  guess: LatLngSchema,
+  guessCountryCode: CountryCodeSchema.nullable(),
+  distanceKm: z.number().nonnegative(),
+  distanceScore: z.number().int().nonnegative(),
+  countyBonus: z.number().int().nonnegative(),
+  municipalityBonus: z.number().int().nonnegative(),
+  score: z.number().int().nonnegative(),
+  areas: BonusAreasSchema,
+  guessedAt: z.iso.datetime(),
+});
+export type BonusResult = z.infer<typeof BonusResultSchema>;
+
+/**
+ * GET /api/groups/:groupId/bonus. `locked` until the member has finished a regular game started today.
+ * `played` lists today's guessed bonus rounds, oldest first. A bonus round in progress is returned whatever day it began.
+ */
+export const BonusTodayResponseSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("locked") }),
+  z.object({ status: z.literal("available"), index: z.number().int().nonnegative(), played: z.array(BonusResultSchema) }),
+  z.object({ status: z.literal("in_progress"), round: BonusRoundSchema, played: z.array(BonusResultSchema) }),
+  z.object({ status: z.literal("played"), played: z.array(BonusResultSchema), nextAt: z.iso.datetime() }),
+]);
+export type BonusTodayResponse = z.infer<typeof BonusTodayResponseSchema>;
+
+/** POST /api/groups/:groupId/bonus/:roundId/guesses. One guess per round: a second is 409 game_finished. */
+export const BonusGuessRequestSchema = z.object({ guess: LatLngSchema });
+export type BonusGuessRequest = z.infer<typeof BonusGuessRequestSchema>;
+export const BonusGuessResponseSchema = z.object({ result: BonusResultSchema });
+export type BonusGuessResponse = z.infer<typeof BonusGuessResponseSchema>;
+
+/** What another member scored on the same bonus place. No pin coordinates. */
+export const BonusPeerScoreSchema = z.object({
+  memberId: z.string(),
+  displayName: z.string(),
+  distanceKm: z.number().nonnegative(),
+  distanceScore: z.number().int().nonnegative(),
+  countyBonus: z.number().int().nonnegative(),
+  municipalityBonus: z.number().int().nonnegative(),
+  score: z.number().int().nonnegative(),
+});
+export type BonusPeerScore = z.infer<typeof BonusPeerScoreSchema>;
+
+/**
+ * GET /api/groups/:groupId/bonus/:roundId/peers. Same rule as the regular peers: `rounds` holds the caller's round only
+ * once the caller has guessed it, with the others' scores on the same place and game day, best first. Before that it is empty.
+ */
+export const BonusPeerScoresResponseSchema = z.object({
+  roundId: z.string(),
+  rounds: z.array(z.object({ index: z.number().int().nonnegative(), place: z.string(), scores: z.array(BonusPeerScoreSchema) })),
+});
+export type BonusPeerScoresResponse = z.infer<typeof BonusPeerScoresResponseSchema>;
+
 // ---- leaderboard ----------------------------------------------------------
 
 export const LEADERBOARD_PERIODS = ["all", "week"] as const;
@@ -214,6 +325,9 @@ export const LeaderboardEntrySchema = z.object({
   bestGame: z.number().int().nonnegative(),
   avgGame: z.number().int().nonnegative(),
   totalScore: z.number().int().nonnegative(),
+  /** Bonus rounds guessed in the period and their points, kept apart from the game scores above. */
+  bonusRounds: z.number().int().nonnegative(),
+  bonusTotal: z.number().int().nonnegative(),
 });
 export type LeaderboardEntry = z.infer<typeof LeaderboardEntrySchema>;
 export const LeaderboardResponseSchema = z.object({

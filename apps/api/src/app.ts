@@ -1,4 +1,6 @@
 import {
+  BONUS_ROUNDS_PER_DAY,
+  BonusGuessRequestSchema,
   CreateGroupRequestSchema,
   GuessRequestSchema,
   JoinGroupRequestSchema,
@@ -7,6 +9,10 @@ import {
   UpdateGroupRequestSchema,
   type ApiError,
   type ApiErrorCode,
+  type BonusGuessResponse,
+  type BonusPeerScoresResponse,
+  type BonusRound,
+  type BonusTodayResponse,
   type EnterGroupResponse,
   type Game,
   type Group,
@@ -14,6 +20,7 @@ import {
   type LeaderboardResponse,
   type MeResponse,
   type StatsResponse,
+  type PeerScoresResponse,
   type TodayResponse,
 } from "@maptap/shared";
 import { Hono, type Context } from "hono";
@@ -24,17 +31,19 @@ import { z } from "zod";
 import { decoyPasswordHash, generateToken, hashPassword, hashToken, resolveCaller, safeEqual, verifyPassword } from "./auth.ts";
 import type { AppConfig } from "./config.ts";
 import { buildStats, rankLeaderboard } from "./domain/aggregates.ts";
+import { bonusPeerScores, createBonusJudge, drawBonusPlace, type NorwayPlace } from "./domain/bonus.ts";
 import { applyGuess, gameScore, restoreGame, startGame } from "./domain/game.ts";
-import { gameCalendar } from "./domain/game-day.ts";
+import { gameCalendar, type GameDay } from "./domain/game-day.ts";
 import { createJudge } from "./domain/judge.ts";
-import { newId, type AccountId, type GameId, type GroupId, type MembershipId } from "./domain/ids.ts";
-import { drawGameCities, type Rng } from "./domain/picker.ts";
+import { peerScores } from "./domain/peers.ts";
+import { newId, type AccountId, type BonusRoundId, type GameId, type GroupId, type MembershipId } from "./domain/ids.ts";
+import { drawGameCities, lapFor, type Rng } from "./domain/picker.ts";
 import type { City, Country, CountryLookup } from "./domain/types.ts";
 import { buildWorld, cityOf } from "./domain/world.ts";
 import type { CityUnits } from "./geo/city-units.ts";
 import type { RegionLookup } from "./geo/region-lookup.ts";
-import type { AccountRef, MemberRecord, Store } from "./store.ts";
-import { wireGame, wireMembership, wireResult } from "./wire.ts";
+import type { AccountRef, MemberRecord, Store, StoredBonusRound } from "./store.ts";
+import { wireBonusResult, wireBonusRound, wireGame, wireMembership, wireResult } from "./wire.ts";
 
 export interface AppDeps {
   store: Store;
@@ -45,6 +54,8 @@ export interface AppDeps {
   regions: RegionLookup;
   /** A city's true state and county. */
   cityUnits: (cityId: number) => CityUnits;
+  /** The bonus round's Norway list, with each place's county and municipality. */
+  norwayPlaces: readonly NorwayPlace[];
   config: AppConfig;
   rng?: Rng;
   now?: () => Date;
@@ -66,6 +77,7 @@ const STATUS: Record<ApiErrorCode, ContentfulStatusCode> = {
   stale_round: 409,
   game_finished: 409,
   already_played_today: 409,
+  bonus_locked: 409,
   internal: 500,
 };
 
@@ -102,6 +114,14 @@ export function createApp(deps: AppDeps) {
     // A pin can land in a country no city of the dataset is in (Antarctica, a territory): it is still named, by code.
     countryName: (code) => world.countryByCode.get(code)?.name ?? code,
   });
+
+  const placeById = new Map(deps.norwayPlaces.map((p) => [p.id, p]));
+  const placeOf = (id: number): NorwayPlace => {
+    const place = placeById.get(id);
+    if (!place) throw new Error(`bonus place ${id} is not in the dataset`);
+    return place;
+  };
+  const judgeBonus = createBonusJudge({ lookupCountry: deps.lookupCountry, regions: deps.regions });
 
   const requireAccount = createMiddleware<Env>(async (c, next) => {
     const caller = await resolveCaller(store, c.req.header("Authorization"));
@@ -204,22 +224,48 @@ export function createApp(deps: AppDeps) {
     return c.json(result satisfies Group);
   });
 
+  /**
+   * The cities of the group's game `seq` of `day`, the same for every member: read when dealt already, else drawn
+   * from the group's history and stored. "stale" when a concurrent deal took one of the drawn cities first.
+   */
+  async function groupDeal(groupId: GroupId, day: GameDay, seq: number): Promise<number[] | "stale"> {
+    const dealt = await store.deal(groupId, day, seq);
+    if (dealt) return dealt;
+    const { lap, cities } = drawGameCities(world, await store.dealHistory(groupId), rng, SCORING.roundsPerGame);
+    return store.claimDeal({ groupId, day, seq, lap, cityIds: cities.map((city) => city.id) });
+  }
+
+  /** Each attempt reads, then writes atomically. A retry is needed only when a concurrent write moved the state on. */
+  const START_ATTEMPTS = 5;
+
   app.post("/api/groups/:groupId/games", requireAccount, requireMember, async (c) => {
     const member = c.var.member;
-    const { lap, cities } = drawGameCities(world, await store.roundHistory(member.id), rng, SCORING.roundsPerGame);
-    const draft = startGame(newId<GameId>(), cities.map((city) => city.id));
-    const startedAt = now();
-    const result = await store.createGame({
-      memberId: member.id,
-      id: draft.id,
-      lap,
-      rounds: [draft.current, ...draft.upcoming],
-      createdAt: startedAt.toISOString(),
-      gameDay: calendar.dayOf(startedAt),
-      dailyLimit: config.gamesPerDay,
-    });
-    if (result === "already_played_today") return fail(c, "already_played_today", "today's games are played, come back tomorrow");
-    return c.json(wireGame(restoreGame(result.game), world) satisfies Game, result.created ? 201 : 200);
+    for (let attempt = 0; attempt < START_ATTEMPTS; attempt++) {
+      const current = await store.currentGame(member.id);
+      if (current) return c.json(wireGame(restoreGame(current), world) satisfies Game, 200);
+      const startedAt = now();
+      const gameDay = calendar.dayOf(startedAt);
+      // Game N of a member's day is the group's game N of that day.
+      const seq = await store.countGames(member.id, gameDay);
+      if (seq >= config.gamesPerDay) return fail(c, "already_played_today", "today's games are played, come back tomorrow");
+      const cityIds = await groupDeal(member.group.id, gameDay, seq);
+      if (cityIds === "stale") continue;
+      const draft = startGame(newId<GameId>(), cityIds);
+      const result = await store.createGame({
+        memberId: member.id,
+        id: draft.id,
+        lap: lapFor(await store.roundHistory(member.id), cityIds),
+        rounds: [draft.current, ...draft.upcoming],
+        createdAt: startedAt.toISOString(),
+        gameDay,
+        seq,
+        dailyLimit: config.gamesPerDay,
+      });
+      if (result === "stale") continue;
+      if (result === "already_played_today") return fail(c, "already_played_today", "today's games are played, come back tomorrow");
+      return c.json(wireGame(restoreGame(result.game), world) satisfies Game, result.created ? 201 : 200);
+    }
+    throw new Error(`could not start a game after ${START_ATTEMPTS} attempts`);
   });
 
   app.get("/api/groups/:groupId/today", requireAccount, requireMember, async (c) => {
@@ -272,13 +318,110 @@ export function createApp(deps: AppDeps) {
     if (!query.ok) return fail(c, "invalid_request", query.message);
     const { period, sort } = query.data;
     const since = period === "week" ? new Date(now().getTime() - WEEK_MS).toISOString() : null;
-    const rows = await store.leaderboard(c.var.member.group.id, since);
-    return c.json({ period, sort, entries: rankLeaderboard(rows, sort) } satisfies LeaderboardResponse);
+    const [rows, bonus] = await Promise.all([store.leaderboard(c.var.member.group.id, since), store.bonusLeaderboard(c.var.member.group.id, since)]);
+    return c.json({ period, sort, entries: rankLeaderboard(rows, sort, bonus) } satisfies LeaderboardResponse);
   });
 
   app.get("/api/groups/:groupId/stats/me", requireAccount, requireMember, async (c) => {
     const { rounds, games } = await store.playerHistory(c.var.member.id);
     return c.json(buildStats(rounds, games, world) satisfies StatsResponse);
+  });
+
+  // Others' scores per city, only for the cities the caller has already guessed in this game of theirs.
+  app.get("/api/groups/:groupId/games/:gameId/peers", requireAccount, requireMember, async (c) => {
+    const member = c.var.member;
+    const stored = await store.game(member.id, c.req.param("gameId") as GameId);
+    if (!stored) return fail(c, "not_found", "no such game");
+    const guessed = stored.rounds.flatMap(({ index, cityId, outcome }) =>
+      outcome ? [{ index, cityId, outcome, city: cityOf(world, cityId).name }] : [],
+    );
+    const rows = await store.peerRounds(member.id, stored.id);
+    return c.json(peerScores(stored.id, guessed, rows) satisfies PeerScoresResponse);
+  });
+
+  // ---- the bonus round: one place in Norway, after the day's regular game ----
+
+  const wireRound = (round: StoredBonusRound): BonusRound => wireBonusRound(round, placeOf(round.placeId));
+  const wirePlayed = (rounds: readonly StoredBonusRound[]) =>
+    rounds.flatMap(({ outcome, guessedAt, ...r }) => (outcome && guessedAt ? [wireBonusResult({ ...r, outcome, guessedAt }, placeOf(r.placeId))] : []));
+
+  /** The bonus unlocks with a finished regular game started on the same game day. */
+  const bonusUnlocked = async (member: MemberRecord, day: GameDay) => (await store.lastFinishedGame(member.id, day)) !== null;
+
+  /** The group's bonus place for round `index` of `day`, the same for every member: read when dealt, else drawn and stored. */
+  async function bonusDeal(groupId: GroupId, day: GameDay, index: number): Promise<number | "stale"> {
+    const dealt = await store.bonusDeal(groupId, day, index);
+    if (dealt !== null) return dealt;
+    const { lap, place } = drawBonusPlace(deps.norwayPlaces, await store.bonusDealHistory(groupId), rng);
+    return store.claimBonusDeal({ groupId, day, index, lap, placeId: place.id });
+  }
+
+  app.get("/api/groups/:groupId/bonus", requireAccount, requireMember, async (c) => {
+    const member = c.var.member;
+    const current = await store.currentBonusRound(member.id);
+    const at = now();
+    const day = calendar.dayOf(at);
+    const played = wirePlayed(await store.bonusRoundsOn(member.id, day));
+    if (current) return c.json({ status: "in_progress", round: wireRound(current), played } satisfies BonusTodayResponse);
+    if (played.length >= BONUS_ROUNDS_PER_DAY) {
+      return c.json({ status: "played", played, nextAt: calendar.nextDayStart(at).toISOString() } satisfies BonusTodayResponse);
+    }
+    if (!(await bonusUnlocked(member, day))) return c.json({ status: "locked" } satisfies BonusTodayResponse);
+    return c.json({ status: "available", index: played.length, played } satisfies BonusTodayResponse);
+  });
+
+  app.post("/api/groups/:groupId/bonus", requireAccount, requireMember, async (c) => {
+    const member = c.var.member;
+    for (let attempt = 0; attempt < START_ATTEMPTS; attempt++) {
+      const current = await store.currentBonusRound(member.id);
+      if (current) return c.json(wireRound(current) satisfies BonusRound, 200);
+      const startedAt = now();
+      const day = calendar.dayOf(startedAt);
+      if (!(await bonusUnlocked(member, day))) return fail(c, "bonus_locked", "finish today's game first");
+      // Bonus round N of a member's day is the group's bonus round N of that day.
+      const index = (await store.bonusRoundsOn(member.id, day)).length;
+      if (index >= BONUS_ROUNDS_PER_DAY) return fail(c, "already_played_today", "today's bonus round is played, come back tomorrow");
+      const placeId = await bonusDeal(member.group.id, day, index);
+      if (placeId === "stale") continue;
+      const result = await store.createBonusRound({
+        memberId: member.id,
+        id: newId<BonusRoundId>(),
+        day,
+        index,
+        placeId,
+        createdAt: startedAt.toISOString(),
+        dailyLimit: BONUS_ROUNDS_PER_DAY,
+      });
+      if (result === "stale") continue;
+      if (result === "limit") return fail(c, "already_played_today", "today's bonus round is played, come back tomorrow");
+      return c.json(wireRound(result.round) satisfies BonusRound, result.created ? 201 : 200);
+    }
+    throw new Error(`could not start a bonus round after ${START_ATTEMPTS} attempts`);
+  });
+
+  app.post("/api/groups/:groupId/bonus/:roundId/guesses", requireAccount, requireMember, async (c) => {
+    const req = await parseJson(c, BonusGuessRequestSchema);
+    if (!req.ok) return fail(c, "invalid_request", req.message);
+    const stored = await store.bonusRound(c.var.member.id, c.req.param("roundId") as BonusRoundId);
+    if (!stored) return fail(c, "not_found", "no such bonus round");
+    if (stored.outcome) return fail(c, "game_finished", "this bonus round is already guessed");
+    const guessedAt = now().toISOString();
+    const outcome = await judgeBonus(placeOf(stored.placeId), req.data.guess);
+    if (!(await store.recordBonusGuess({ roundId: stored.id, outcome, guessedAt }))) {
+      return fail(c, "game_finished", "this bonus round is already guessed");
+    }
+    return c.json({ result: wireBonusResult({ ...stored, outcome, guessedAt }, placeOf(stored.placeId)) } satisfies BonusGuessResponse);
+  });
+
+  // Others' scores on the place, only once the caller has guessed it.
+  app.get("/api/groups/:groupId/bonus/:roundId/peers", requireAccount, requireMember, async (c) => {
+    const member = c.var.member;
+    const stored = await store.bonusRound(member.id, c.req.param("roundId") as BonusRoundId);
+    if (!stored) return fail(c, "not_found", "no such bonus round");
+    const guessed = stored.outcome !== null;
+    const rows = guessed ? await store.bonusPeerRounds(member.id, stored.id) : [];
+    const round = { id: stored.id, index: stored.index, place: placeOf(stored.placeId).name, guessed };
+    return c.json(bonusPeerScores(round, rows) satisfies BonusPeerScoresResponse);
   });
 
   app.notFound((c) => fail(c, "not_found", "no such route"));

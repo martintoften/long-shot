@@ -681,6 +681,73 @@ p {
   background: var(--reef);
 }
 
+/* What the others in the group scored on a city: under the place list on the result, under each summary row.
+   One wrapping line of names and points, no boxes. Only cities the player has guessed ever reach the screen. */
+.peers {
+  margin-top: 10px;
+}
+
+.peers-headline {
+  color: var(--dusk);
+  font-size: var(--text-13);
+}
+
+.peer-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.peer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.peer-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.peer-score {
+  flex: none;
+  color: var(--coral);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.peer-score[data-close] {
+  color: var(--reef);
+}
+
+/* Summary rows: the others' scores sit on a line of their own, under the city name. */
+.summary-row {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.row-peers {
+  flex: 1 0 100%;
+  /* Under the name: past the rank column and the row's gap, both in the row's own font size. */
+  padding-left: calc(2ch + 12px);
+}
+
+.row-peers .peer-list {
+  margin-top: 0;
+  font-size: var(--text-13);
+}
+
+.summary-peers-empty {
+  margin-top: 14px;
+}
+
 /* When the next game opens. Under the total, above the rows, so it is on screen without scrolling. */
 .next-game {
   margin-top: 14px;
@@ -1431,5 +1498,85 @@ p {
   .result-sheet,
   .summary-sheet {
     animation: none;
+  }
+}
+
+/* ---- Bonus round: one place in Norway ------------------------------------ */
+
+/* In the day sheet, under the countdown: a ruled block of its own, so it never reads as part of the game's score. */
+.bonus-call {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 14px 0 2px;
+  border-top: 1px solid var(--rule);
+}
+
+.bonus-call-title {
+  font-family: var(--font-display);
+  font-size: var(--text-18);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.bonus-call-text {
+  color: var(--dusk);
+  font-size: var(--text-13);
+}
+
+.bonus-call[data-bonus="played"] .bonus-call-text {
+  color: var(--ice);
+  font-size: var(--text-15);
+}
+
+/* Top right while the bonus round plays: its label where the game's markers and score would be. */
+.hud-bonus {
+  padding: 3px 10px;
+  border: 1.5px solid var(--dusk);
+  border-radius: var(--radius-pill);
+  color: var(--ice);
+  font-size: var(--text-13);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* The bonus points sit at the far end of the distance line, labelled as bonus, never added to a game total. */
+.bonus-result .distance {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 4px;
+}
+
+.bonus-points {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: var(--text-24);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.bonus-points-of {
+  color: var(--dusk);
+  font-family: var(--font-ui);
+  font-size: var(--text-13);
+  font-weight: 500;
+}
+
+/* "Municipality" is longer than the regular game's tier labels. */
+.places-bonus .place {
+  grid-template-columns: 6.6em minmax(0, 1fr) auto;
+}
+
+/* Short phones: the bonus block tightens, so more of the day's rows show above the pinned buttons at 360x640. */
+@media (max-width: 899.98px) and (max-height: 700px) {
+  .bonus-call {
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
+  .bonus-call-title {
+    font-size: var(--text-15);
   }
 }

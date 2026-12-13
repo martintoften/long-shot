@@ -12,7 +12,7 @@ import {
   StatsResponseSchema,
   TOKEN_PATTERN,
 } from "@maptap/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { City } from "./domain/types.ts";
 import { CITIES, cityByPrompt, fakeLookup } from "./testing/fixtures.ts";
 import { DAY_MS, harness, MANY_GAMES, near, perfect, T0, water } from "./testing/harness.ts";
@@ -321,6 +321,113 @@ describe("games", () => {
     const fullGames = Math.floor(CITIES.length / 5);
     expect(new Set(seen.slice(0, fullGames * 5)).size).toBe(fullGames * 5);
     expect(seen).toHaveLength(50);
+  });
+});
+
+describe("a group shares its cities", () => {
+  /** The ordered prompts of a game, as the client sees them. */
+  async function prompts(h: ReturnType<typeof harness>, token: string, groupId: string) {
+    const { targets } = await h.playGame(token, groupId, water);
+    return targets.map((t) => t.id);
+  }
+
+  it("deals every member of a group the same five cities in the same order", async () => {
+    const h = harness();
+    const ada = await h.createGroup("Group One", "Ada");
+    const bob = await h.joinGroup("Group One", "Bob");
+    const g = ada.membership.group.id;
+    const adas = await prompts(h, ada.token!, g);
+    expect(adas).toHaveLength(5);
+    expect(await prompts(h, bob.token!, g)).toEqual(adas);
+  });
+
+  it("deals a member who joins later in the day the cities the group got that morning", async () => {
+    const h = harness();
+    const ada = await h.createGroup("Group One", "Ada");
+    const g = ada.membership.group.id;
+    const adas = await prompts(h, ada.token!, g);
+    h.advance(10 * 60 * 60 * 1000); // 23:00 in Oslo, the same game day
+    const carl = await h.joinGroup("Group One", "Carl");
+    expect(await prompts(h, carl.token!, g)).toEqual(adas);
+  });
+
+  it("deals two members who start at the same moment one set of cities", async () => {
+    const h = harness();
+    const ada = await h.createGroup("Group One", "Ada");
+    const bob = await h.joinGroup("Group One", "Bob");
+    const g = ada.membership.group.id;
+    // Hold each lookup of the day's deal until both requests have made one, so both find none.
+    const lookup = h.store.deal.bind(h.store);
+    let release!: () => void;
+    const bothLooked = new Promise<void>((resolve) => (release = resolve));
+    let looks = 0;
+    vi.spyOn(h.store, "deal").mockImplementation(async (...args) => {
+      const result = await lookup(...args);
+      if (++looks === 2) release();
+      await bothLooked;
+      return result;
+    });
+    const claims = vi.spyOn(h.store, "claimDeal");
+    const [a, b] = await Promise.all([ada, bob].map((m) => h.call("POST", `/api/groups/${g}/games`, { token: m.token! })));
+    // Both drew before either had stored a deal, and the second got the first one's cities back.
+    expect(claims).toHaveBeenCalledTimes(2);
+    expect([a!.status, b!.status]).toEqual([201, 201]);
+    const [ga, gb] = [GameSchema.parse(a!.json), GameSchema.parse(b!.json)];
+    if (ga.status !== "in_progress" || gb.status !== "in_progress") throw new Error("expected in progress");
+    expect(gb.current).toEqual(ga.current);
+    expect(await prompts(h, bob.token!, g)).toEqual(await prompts(h, ada.token!, g));
+  });
+
+  it("deals two groups their own cities", async () => {
+    const h = harness();
+    const ada = await h.createGroup("Group One", "Ada");
+    const bob = await h.createGroup("Group Two", "Bob");
+    const one = await prompts(h, ada.token!, ada.membership.group.id);
+    expect(await prompts(h, bob.token!, bob.membership.group.id)).not.toEqual(one);
+  });
+
+  it("deals game N of the day the same for everyone when GAMES_PER_DAY is above 1", async () => {
+    const h = harness({ env: { GAMES_PER_DAY: "3" } });
+    const ada = await h.createGroup("Group One", "Ada");
+    const bob = await h.joinGroup("Group One", "Bob");
+    const g = ada.membership.group.id;
+    const adas = [await prompts(h, ada.token!, g), await prompts(h, ada.token!, g), await prompts(h, ada.token!, g)];
+    expect(new Set(adas.flat()).size).toBe(15);
+    for (const game of adas) expect(await prompts(h, bob.token!, g)).toEqual(game);
+    await h.expectError("already_played_today", 409, "POST", `/api/groups/${g}/games`, { token: bob.token! });
+  });
+
+  it("never deals a group a city twice across days, whoever plays, until the pool runs out", async () => {
+    const h = harness();
+    const ada = await h.createGroup("Group One", "Ada");
+    const bob = await h.joinGroup("Group One", "Bob");
+    const g = ada.membership.group.id;
+    const dealt: number[] = [];
+    for (let day = 0; day < 8; day++) {
+      // Ada plays every day, Bob every other day: a day only Ada played still counts for the group.
+      const adas = await prompts(h, ada.token!, g);
+      if (day % 2 === 0) expect(await prompts(h, bob.token!, g)).toEqual(adas);
+      dealt.push(...adas);
+      h.advance(DAY_MS);
+    }
+    expect(new Set(dealt).size).toBe(40);
+    // 4 cities left: day 9 must reuse some, and still deals both members the same.
+    const adas = await prompts(h, ada.token!, g);
+    expect(adas.filter((id) => !dealt.includes(id))).toHaveLength(4);
+    expect(await prompts(h, bob.token!, g)).toEqual(adas);
+  });
+
+  it("returns a game started yesterday before dealing today's", async () => {
+    const h = harness();
+    const ada = await h.createGroup("Group One", "Ada");
+    const bob = await h.joinGroup("Group One", "Bob");
+    const g = ada.membership.group.id;
+    const yesterday = await h.expectOk(GameSchema, 201, "POST", `/api/groups/${g}/games`, { token: ada.token! });
+    h.advance(DAY_MS);
+    const bobs = await prompts(h, bob.token!, g);
+    expect(await h.expectOk(GameSchema, 200, "POST", `/api/groups/${g}/games`, { token: ada.token! })).toEqual(yesterday);
+    await h.playGame(ada.token!, g, water);
+    expect(await prompts(h, ada.token!, g)).toEqual(bobs);
   });
 });
 

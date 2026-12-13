@@ -71,4 +71,50 @@ describe("api client", () => {
     await api.leaderboard("g1", { period: "week", sort: "avg" });
     expect(calls[1]!.url).toBe("/api/groups/g1/leaderboard?period=week&sort=avg");
   });
+
+  it("reads the group's scores per city for a game", async () => {
+    const scores = { memberId: "m2", displayName: "Bea", distanceKm: 12, distanceScore: 100, countryBonus: 50, stateBonus: 30, countyBonus: 0, score: 180 };
+    const { api, calls } = client([{ status: 200, body: { gameId: "x 1", rounds: [{ index: 0, city: "Bergen", scores: [scores] }] } }]);
+    const res = await api.peers("g1", "x 1");
+    expect(calls[0]!.url).toBe("/api/groups/g1/games/x%201/peers");
+    expect(calls[0]!.init.method).toBe("GET");
+    expect(res.rounds[0]!.scores[0]!.displayName).toBe("Bea");
+  });
+
+  it("reads, starts, guesses and compares the bonus round", async () => {
+    const round = { id: "b 1", index: 0, place: "Reine", kind: null };
+    const area = { id: "a", name: "Nordland" };
+    const result = {
+      ...round,
+      truth: { lat: 67.93, lng: 13.09 },
+      guess: { lat: 67.9, lng: 13.1 },
+      guessCountryCode: "NO",
+      distanceKm: 3.4,
+      distanceScore: 99,
+      countyBonus: 60,
+      municipalityBonus: 40,
+      score: 199,
+      areas: { county: { truth: area, guess: area }, municipality: { truth: area, guess: area } },
+      guessedAt: "2026-12-12T12:00:00.000Z",
+    };
+    const { api, calls } = client([
+      { status: 200, body: { status: "available", index: 0, played: [] } },
+      { status: 201, body: round },
+      { status: 200, body: { result } },
+      { status: 200, body: { roundId: "b 1", rounds: [] } },
+      { status: 409, body: err("bonus_locked") },
+    ]);
+    expect(await api.bonusToday("g1")).toEqual({ status: "available", index: 0, played: [] });
+    expect(await api.startBonus("g1")).toEqual(round);
+    expect((await api.bonusGuess("g1", "b 1", { guess: result.guess })).result.score).toBe(199);
+    expect(await api.bonusPeers("g1", "b 1")).toEqual({ roundId: "b 1", rounds: [] });
+    await expect(api.startBonus("g1")).rejects.toMatchObject({ code: "bonus_locked", status: 409 });
+    expect(calls.map((c) => `${c.init.method} ${c.url}`)).toEqual([
+      "GET /api/groups/g1/bonus",
+      "POST /api/groups/g1/bonus",
+      "POST /api/groups/g1/bonus/b%201/guesses",
+      "GET /api/groups/g1/bonus/b%201/peers",
+      "POST /api/groups/g1/bonus",
+    ]);
+  });
 });

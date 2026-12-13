@@ -55,6 +55,37 @@ Ground resolution at the closest zoom (Oslo, measured from the projection): desk
 
 Poles: Web Mercator stops at 85.05 degrees, so above it the base texture shows and still pinches toward the pole (`.scratch/globe-shots/pole-desktop.png`). The tiles remove the blur up to 85 degrees, not the pinch at the pole itself.
 
+## Borders
+
+The globe used to be borderless at every zoom. The user reversed that ("when zooming in we need clearer border for country, state/country"): no borders on the whole globe, clear country and state or province lines once zoomed in. Lines only, never names. The imagery stays the borderless, label-free GIBS layer above.
+
+Data: Natural Earth 10m, v5.1.2 (the release `apps/api/scripts/build-data.ts` already pins), `ne_10m_admin_0_boundary_lines_land` and `ne_10m_admin_1_states_provinces_lines`, sha256 pinned in the build script. Public domain: "No permission is needed to use Natural Earth. Crediting the authors is unnecessary." The You screen already credits Natural Earth; its line now says country and state borders. Not the Overture region files: `apps/api/data/regions/` is the API's scoring data, too big for the browser, and not finished.
+
+Build: `node apps/web/scripts/build-borders.ts` writes `apps/web/public/borders/*.bin`, in about half a second. It drops lake and river markers, lease limits (Guantanamo, Baikonur) and overlay limits (the DMZ's edges, UN buffer zones), joins lines end to end, simplifies (Douglas-Peucker, 0.002 degrees for countries, 0.003 for states, under one CSS px at the closest zoom), and writes delta-coded varints at 1/2000 degree (`borderCodec.ts`). Natural Earth's `MIN_ZOOM` splits the state lines in three files, so the big units load first:
+
+| File | Lines | Raw | Gzip | Loads below altitude |
+| --- | --- | --- | --- | --- |
+| `admin0.bin`, countries | 46,910 points | 118 kB | 107 kB | 1.8 |
+| `admin1-major.bin`, MIN_ZOOM up to 7: US states, Canadian provinces, Russian, Chinese, Indian, Brazilian units, French, Italian, Spanish regions, German Länder, Norwegian fylker | 110,785 | 304 kB | 271 kB | 1.1 |
+| `admin1-minor.bin`, 7 to 9: Swiss cantons, Austrian Länder, French départements, Italian and Spanish provinces | 48,489 | 130 kB | 118 kB | 0.8 |
+| `admin1-fine.bin`, 10 and 11: British councils, Latvian and Slovenian municipalities | 13,599 | 36 kB | 33 kB | 0.4 |
+
+All four: 588 kB raw, 529 kB gzip, fetched once each and only when zoomed in that far. The JS (`borders.ts`, `borderCodec.ts`, `simplify.ts`) adds 5.0 kB (2.4 kB gzip) to the lazy GlobeView chunk; the initial chunk does not change. Three's `LineSegments2` and `LineMaterial` were already in it, through three-globe, so nothing new is installed. globe.gl's own `pathsData` layer was not used: it makes one `Line2` object per path, with no culling, and these files hold about 4,500 lines.
+
+Drawing (`borders.ts`): `LineSegments2` objects in 10 degree cells, one per cell, level and pass (core and casing share the geometry). A cell is drawn only when it is in the frustum and not wholly behind the horizon: the frustum alone kept the far side of the globe, which the depth test hides only after it is drawn, and in SwiftShader that took a frame at the closest zoom over the ocean from 0.08 s to 4 s. Each level is built at load in three details from the one file: the file as is up to altitude 0.25, simplified at runtime to 0.014 degrees up to 0.7, and to 0.04 degrees beyond (each under a CSS px where it is used; `simplify.ts`, shared with the build script, takes about 50 ms for all levels). Each source segment is cut into pieces of at most 0.25 degrees (0.5 in the coarser details), interpolated in longitude and latitude, so no chord dips under the sphere. Lines sit 2e-5 radii (about 130 m) above the surface, with a polygon offset past the detail tiles' own. `LineMaterial` with `worldUnits: false`, so widths are CSS px and do not grow with zoom. Each level is a light core over a dark casing (styles in `docs/ui-design.md`); a stencil lets each material paint a pixel once, so the joints of see-through lines do not show as beads (the renderer is created with `stencil: true`). Each level fades in with altitude (smoothstep): countries from 1.5 to 1.0, big states from 0.9 to 0.6, cantons and départements from 0.65 to 0.35, the fine units from 0.3 to 0.15. The fit altitude is about 1.86 on a landscape screen and about 4 on a portrait phone, so the opening globe and Welcome are borderless, and nothing is fetched until the player zooms in.
+
+A dark line with a light halo was tried first, as the brief suggested. Over the Norwegian forest at the closest zoom the dark core vanished and the halo read as two thin light lines. A light core with a dark casing reads as one clear line over forest, sea, prairie and desert, and over the Alps' snow the casing carries it.
+
+Pointer safety: the lines are added to the scene, not to globe.gl's object list, so globe.gl's raycast for `toGlobeCoords` never sees them and a hold on a line picks the ground below. They are WebGL only, no DOM, so they take no pointer events. `e2e/globe-borders.spec.ts` checks it: a hold on the US and Canada border at the closest zoom lands within 2 km, and a drag that starts on the line turns the globe and moves no pin.
+
+Known limits:
+
+- Natural Earth 5.1.2 has Norway's 19 counties from before the 2020 and 2024 reforms, while the scoring uses Overture's current ones. Other recent reforms may lag the same way.
+- At altitude 0.5 over Europe the state lines are busy (Turkey's provinces, Ireland's counties, France's départements faintly). Countries stay the strongest mark. Cantons only read well from about 0.3 in.
+- The UK's nations show only with the fine level (Natural Earth puts every British line at MIN_ZOOM 10).
+- A few state lines run out over water (Natural Earth draws some maritime state limits, for example in the Gulf of Finland and the Aegean).
+- The `.bin` files are served as `application/octet-stream`, which hosts may not compress. Gzip only saves 10 percent on them.
+
 ## Versions
 
 globe.gl 2.46.2, three-globe 2.45.7, three 0.187.0, React 19.3, Vite 7.3.8, Playwright 1.66 with Chrome Headless Shell 160.

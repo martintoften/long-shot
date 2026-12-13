@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { GameSchema, GuessResponseSchema, TodayResponseSchema } from "@maptap/shared";
+import { GameSchema, GuessResponseSchema, StatsResponseSchema, TodayResponseSchema } from "@maptap/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameDay } from "./domain/game-day.ts";
-import type { MembershipId } from "./domain/ids.ts";
+import type { GroupId, MembershipId } from "./domain/ids.ts";
 import { cityByPrompt } from "./testing/fixtures.ts";
-import { harness, near, perfect, water } from "./testing/harness.ts";
+import { DAY_MS, harness, MANY_GAMES, near, perfect, water } from "./testing/harness.ts";
 import { openSqliteStore } from "./sqlite-store.ts";
 
 const dirs: string[] = [];
@@ -114,6 +114,28 @@ describe("one game per day across servers", () => {
   });
 });
 
+describe("group deals across servers", () => {
+  it("deals two members starting at the same moment on two servers the same cities", async () => {
+    const path = tempDb();
+    // Different seeds, so the two servers would draw different cities if each kept its own draw.
+    const one = harness({ databasePath: path, seed: 1 });
+    const two = harness({ databasePath: path, seed: 2 });
+    const ada = await one.createGroup("Group One", "Ada");
+    const bob = await one.joinGroup("Group One", "Bob");
+    const games = `/api/groups/${ada.membership.group.id}/games`;
+
+    const [a, b] = await Promise.all([one.call("POST", games, { token: ada.token! }), two.call("POST", games, { token: bob.token! })]);
+    expect([a.status, b.status]).toEqual([201, 201]);
+    const [ga, gb] = [GameSchema.parse(a.json), GameSchema.parse(b.json)];
+    expect(gb.id).not.toBe(ga.id);
+    if (ga.status !== "in_progress" || gb.status !== "in_progress") throw new Error("expected in progress");
+    expect(gb.current).toEqual(ga.current);
+    expect(await one.store.dealHistory(ada.membership.group.id as GroupId)).toHaveLength(5);
+    one.store.close();
+    two.store.close();
+  });
+});
+
 describe("schema versions", () => {
   const version = (path: string) => {
     const db = new DatabaseSync(path, { readOnly: true });
@@ -149,7 +171,7 @@ describe("schema versions", () => {
     expect(log).toHaveBeenCalledTimes(1);
     expect(log.mock.calls[0]![0]).toContain(`${path}.pre-daily.bak`);
     expect(oldGames(`${path}.pre-daily.bak`)).toEqual([{ id: "old-game", score: 4210 }]);
-    expect(version(path)).toBe(3);
+    expect(version(path)).toBe(5);
     expect(oldGames(path)).toEqual([]);
 
     openSqliteStore(path).close();
@@ -178,13 +200,42 @@ describe("schema versions", () => {
     expect(log.mock.calls[0]![0]).toContain(`${path}.pre-regions.bak`);
     expect(oldGames(`${path}.pre-regions.bak`)).toEqual([{ id: "old-game", score: 4210 }]);
     expect(readFileSync(`${path}.pre-daily.bak`, "utf8")).toBe("daily backup");
-    expect(version(path)).toBe(3);
+    expect(version(path)).toBe(5);
 
     writeOldDatabase(`${path}.second`, 2);
     writeFileSync(`${path}.second.pre-regions.bak`, "earlier");
     openSqliteStore(`${path}.second`).close();
     expect(readFileSync(`${path}.second.pre-regions.bak`, "utf8")).toBe("earlier");
     expect(oldGames(`${path}.second.pre-regions.1.bak`)).toEqual([{ id: "old-game", score: 4210 }]);
+  });
+
+  it("upgrades a file from before group deals in place, keeping its games, and deals from then on", async () => {
+    const path = tempDb();
+    const before = harness({ databasePath: path, env: MANY_GAMES });
+    const ada = await before.createGroup("Group One", "Ada");
+    const g = ada.membership.group.id;
+    // 40 of the 44 fixture cities dealt to Ada on her own, in lap 0, the way games were dealt at version 3.
+    for (let i = 0; i < 8; i++) await before.playGame(ada.token!, g, water);
+    before.store.close();
+    const db = new DatabaseSync(path);
+    db.exec("DROP TABLE group_deals; DROP TABLE group_bonus_deals; DROP TABLE bonus_rounds; PRAGMA user_version = 3;");
+    db.close();
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+
+    const after = harness({ databasePath: path, env: MANY_GAMES, seed: 7 });
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(log.mock.calls[0]![0]).toContain("upgraded from schema version 3 to 5");
+    expect(version(path)).toBe(5);
+    expect(readdirSync(dirname(path)).some((f) => f.includes(".bak"))).toBe(false);
+    const stats = await after.expectOk(StatsResponseSchema, 200, "GET", `/api/groups/${g}/stats/me`, { token: ada.token! });
+    expect(stats.games).toBe(8);
+
+    // The group has no deals yet, so its first deal overlaps Ada's old cities: her rounds move to the next lap.
+    after.advance(DAY_MS);
+    const bob = await after.joinGroup("Group One", "Bob");
+    const adas = (await after.playGame(ada.token!, g, water)).targets;
+    expect((await after.playGame(bob.token!, g, water)).targets).toEqual(adas);
+    after.store.close();
   });
 
   it("refuses a file from a newer server and leaves it in place", () => {

@@ -22,7 +22,13 @@ const PATHS: Record<string, Route["name"]> = {
 export function parseRoute(hash: string): Route {
   const [head = "", ...rest] = hash.replace(/^#\/?/, "").split("/");
   if (head === "join") {
-    const token = decodeURIComponent(rest.join("/"));
+    let token: string;
+    try {
+      token = decodeURIComponent(rest.join("/"));
+    } catch {
+      // Malformed percent-encoding (e.g. `#/join/%`) is a malformed link, not a crash.
+      return { name: "join", token: null };
+    }
     return { name: "join", token: TOKEN_PATTERN.test(token) ? token : null };
   }
   const name = PATHS[head] ?? "play";

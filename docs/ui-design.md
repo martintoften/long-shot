@@ -1,6 +1,6 @@
 # Finn Map Tap UI design
 
-Product: a geography game for friend groups. Five cities per game, placed by hand on a globe with no borders and no labels. Played on a phone as often as on a desktop. The job of the UI is to get out of the way of the globe and make the moment of the reveal feel good.
+Product: a geography game for friend groups. Five cities per game, placed by hand on a globe with no labels. The whole globe shows no borders; zoomed in, country and then state lines fade in. Played on a phone as often as on a desktop. The job of the UI is to get out of the way of the globe and make the moment of the reveal feel good.
 
 The globe is always on screen, full bleed. Every other screen is a sheet or a bar over it. There are no page-sized cards.
 
@@ -19,6 +19,13 @@ The globe is always on screen, full bleed. Every other screen is a sheet or a ba
 | Coral | #FF7A66 | far guesses, weak regions |
 
 Text on Signal yellow is Deep water. Check contrast of Dusk on Chart blue (needs 4.5:1 for body text, darken the background or lighten Dusk if it fails). The heat scale for the stats globe runs Coral, Signal yellow, Reef and must stay readable for red-green colorblind players (verify with the `dataviz` skill's validator, adjust the ramp if it fails).
+
+Borders on the globe (`apps/web/src/globe/borders.ts`), widths in CSS px that stay the same at every zoom:
+
+- Country: an Ice line 2 px at 95% over a Deep water casing 5 px at 60%. The heaviest mark on the globe after the pin. Fades in from altitude 1.5 to 1.0.
+- State or province: an Ice line 1 px at 75% over a Deep water casing 2.5 px at 35%, so it never competes with a country line. The big units (US states, Canadian provinces, French and Italian regions, German Länder) fade in from 0.9 to 0.6, cantons, départements and provinces from 0.65 to 0.35.
+- The small first-level units of a few countries (British councils, Latvian and Slovenian municipalities): 0.75 px at 60%, from 0.3 to 0.15.
+- No Signal yellow, Reef or Coral in borders: those mean the pin and the score. No labels.
 
 ### Type
 
@@ -60,12 +67,19 @@ Playing (mobile)                      Result sheet
   - In progress: straight into the current round, no start state.
   - Played: today's result is the screen, in the summary sheet: the total out of the game maximum, "Next game opens in 7 h 12 min" with "Tomorrow at 00:00" under it in the player's own clock, the five rows, "See the board" and "See your stats". No way to start another game. The countdown updates each minute; a polite live region speaks once an hour. At zero it reads "The next game is open.", asks the server again and shows the start state.
   - A guess the other device already answered shows the current state with one line: "This round was already answered on another device."
+- Bonus round: Norway (one place a day, its own 0 to 200 score, never added to the game's 1,000; rules in `docs/design.md`, "Bonus round: Norway"):
+  - Available state: the rules line ends "Then a bonus round: one place in Norway."
+  - The day sheet (summary and played) gets a ruled block under the countdown, "Bonus round: Norway" in Bricolage 18 px, then one line: the rules from `BONUS_SCORING` while it can be played ("One place in Norway a day, up to 200 points: 100 for distance, 60 for the county and 40 for the municipality. Kept apart from the game score."), the waiting place while in progress, or "Reine: 147 of 200 bonus points. The next bonus round opens with the next game." once played. Nothing while locked or loading.
+  - While it can be played, "Play bonus round" (or "Finish bonus round") is the one Signal yellow action, pinned in the sheet's actions where "See the board" was; "See the board" turns secondary and "See your stats" steps aside (the Stats tab is one tap away). Two buttons, so both fit side by side at 360 px.
+  - Playing it reuses the globe and the hold to place. The camera flies to all of mainland Norway (altitude 0.47 in portrait, 0.36 wide; the player can still pan and zoom). Top left the place's name, under it "Norway" or, for a landmark, "Mountain in Norway". Top right a Dusk outlined "Bonus" pill where the round markers would be, and the group name. No running score.
+  - Result: the same sheet as a city's, with the bonus points at the far end of the distance line ("135 of 200 bonus"), the bar split 100 / 60 / 40, two place rows ("County", "Municipality", the label column a little wider), the group's scores on the place (only after the player's own guess, as for cities), the sentence ("Fauske is 40 km from your pin. It is in Nordland. Your pin was in Sørfold."; a pin abroad reads "outside Norway"), and "Back to today", which returns to the day sheet and pulls the camera back.
+  - Board: a third line under a member's numbers, "Bonus 335 in 2 rounds", only for members who have played one. It never changes a rank.
 - Tabs: Play, Board, Stats, You. Bottom bar on mobile. On wide screens (min 900 px) the same four items go to a slim vertical rail on the left, and sheets become a 420 px panel on the right so the globe stays centered.
 - Board: ruled rows, rank number, name, the sort value large, the other two small. Your row is marked with a Signal yellow bar on its left edge, not with a card. Toggle for period (All time, This week) and sort (Best game, Average, Total) as two segmented controls. Empty: "No finished games yet. Play five cities to get on the board."
 - Stats: the globe is the hero. It shows the heat dots (`showHeat`) and the sheet below lists "Strongest regions" and "Needs work" (continents first, then countries with at least 3 rounds), then a score-over-time line chart drawn in SVG (Signal yellow line, the average as a dashed Dusk line, no gridline clutter, labeled endpoints), then headline numbers (games played, best game, average distance, how often you land in the right country) as plain lines of text, not tiles. Empty: "Finish a game to see how you do around the world."
-- You: the footer lists the data credits: GeoNames, Natural Earth, NASA Blue Marble and GIBS, the region data (OpenStreetMap contributors and Overture Maps Foundation, ODbL 1.0, with geoBoundaries, Esri Community Maps contributors and LINZ under CC BY 4.0) and Brazil's municipalities (geoBoundaries, CC BY 3.0 IGO, source IBGE).
+- You: the footer lists the data credits: GeoNames (cities and the bonus round's places in Norway), Natural Earth, NASA Blue Marble and GIBS, the region data (OpenStreetMap contributors and Overture Maps Foundation, ODbL 1.0, with geoBoundaries, Esri Community Maps contributors and LINZ under CC BY 4.0) and Brazil's municipalities (geoBoundaries, CC BY 3.0 IGO, source IBGE).
 - You: the group switcher (list of groups with your name in each and a check on the active one), "Create or join another group", the device link block ("Open this link on your other devices to play as the same person" with a Copy link button and a note that the link is a key, do not share it), admin only block for the active group (rename, change password), "Sign out on this device".
-- Welcome (no token): the globe turns slowly behind a centered sheet. Headline "Find cities on a globe with no borders." Two actions, "Create a group" (primary) and "Join a group". Forms: Group name, Group password, Your name in this group, plus the creation password field only if the server answered that it is needed (a 401 `bad_password` on create reveals it, show the field then with the line "This server asks for a creation password."). Errors in line under the field, in plain words: "That password does not match this group." (also for an unknown group), "Someone in this group already uses that name.", "A group with that name already exists." Never apologise, always say what to do next.
+- Welcome (no token): the globe turns slowly behind a centered sheet. Headline "Find cities on a globe with no borders." (true of the turning globe behind it: borders only fade in when a player zooms in) Two actions, "Create a group" (primary) and "Join a group". Forms: Group name, Group password, Your name in this group, plus the creation password field only if the server answered that it is needed (a 401 `bad_password` on create reveals it, show the field then with the line "This server asks for a creation password."). Errors in line under the field, in plain words: "That password does not match this group." (also for an unknown group), "Someone in this group already uses that name.", "A group with that name already exists." Never apologise, always say what to do next.
 - Header group switcher: on Play, a small control under the tab bar title area is not needed. The active group name shows in the Board and You sheets.
 
 ### Hold ring and the reveal (the one bold moment)
